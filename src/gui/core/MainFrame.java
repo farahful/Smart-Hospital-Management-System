@@ -1,11 +1,22 @@
 package gui.core;
 
+import com.sun.tools.javac.Main;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import pattern.facade.HospitalFacade;
+import service.people.AuthService;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -25,41 +36,63 @@ public class MainFrame {
     public static final String REPORTS       = "REPORTS";
     public static final String DIRECTORY     = "DIRECTORY";
 
-    private Stage stage;
-    private Scene scene;
-    private BorderPane root;
-    private StackPane container;
-    private VBox sidebar;
+    private final Stage stage;
+    private final Scene scene;
+    private final BorderPane root;
+    private final BorderPane workspaceShell;
+    private final StackPane container;
+    private final VBox sidebar;
     private final Map<String, Pane> panels = new LinkedHashMap<>();
+    private final Map<String, Button> navButtons = new LinkedHashMap<>();
+    private final AuthService auth;
+    private final HospitalFacade facade;
 
-    public MainFrame(Stage stage) {
+    public MainFrame(Stage stage, AuthService auth, HospitalFacade facade) {
         this.stage = stage;
-        // TODO [FA]: inject AuthService, HospitalFacade, and services; init Scene & buildPanels()
+        this.auth = auth;
+        this.facade = facade;
+        this.root = new BorderPane();
+        this.container = new StackPane();
+        this.sidebar = new VBox();
+
+        root.setLeft(sidebar);
+        root.setCenter(container);
+        buildPanels();
+
+        this.scene = new Scene(root, 1280, 700);
+        Theme.apply(scene);
+
+        stage.setTitle("Smart Hospital Management System");
+        stage.setMinWidth(1040);
+        stage.setMinHeight(680);
+        stage.setScene(scene);
+        stage.show();
     }
 
     private void buildPanels() {
-        // === [A] LOGIN, WORKERS, PATIENTS, DOCTORS_DEPTS ===
-
-        // === [N] APPOINTMENTS, CHECKIN, QUEUE, CONSULTATION, DIRECTORY ===
-
-        // === [FE] PRESCRIPTION, PHARMACY, DASHBOARD, REPORTS ===
-
-        // === [FA] BILLING ===
+        // placeholder for panels
     }
-
-    public void registerPanel(String name, Pane panel) {
-        // TODO [FA]
+    private void registerPanel(String name, Pane panel) {
+        panels.put(name, panel);
     }
-
     public void showPanel(String name) {
-        // TODO [FA]
+        Pane panel = panels.get(name);
+        if(panel == null) {
+            return;
+        }
+        container.getChildren().setAll(panel);
+        if(panel instanceof Refreshable refreshable) {
+            refreshable.refresh();
+        }
     }
 
-    public void onLoginSuccess(Object worker) {
-        // TODO [FA]
+    public void onLoginSuccess() { // should add worker as parameter
+        // placeholder for worker check
+        showPanel(DASHBOARD);
     }
-
     public void logout() {
-        // TODO [FA]
+        if(Theme.confirm(stage, "Are you sure you want to log out?")) {
+            showPanel(LOGIN);
+        }
     }
 }
