@@ -8,7 +8,7 @@ import model.Identifiable;
 import java.util.List;
 
 public interface Repository <T extends Identifiable> {
-    void add(T item) throws DuplicateRecordException;
+    void add(T item) throws DuplicateRecordException, StorageException;
     void update(T item) throws RecordNotFoundException, StorageException;
     void delete(String id) throws RecordNotFoundException, StorageException;
     T findById(String id);
