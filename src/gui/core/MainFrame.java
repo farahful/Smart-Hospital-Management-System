@@ -39,7 +39,6 @@ public class MainFrame {
     private final Stage stage;
     private final Scene scene;
     private final BorderPane root;
-    private final BorderPane workspaceShell;
     private final StackPane container;
     private final VBox sidebar;
     private final Map<String, Pane> panels = new LinkedHashMap<>();
