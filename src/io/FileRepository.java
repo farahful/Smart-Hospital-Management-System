@@ -39,7 +39,13 @@ public class FileRepository <T extends Identifiable> implements Repository<T> {
             }
         }
 
-        parseLines(fileHandler.readLines(fileName));
+        parseLines(lines);
+        if(items.isEmpty() && skippedLines > 0 && fileHandler.exists(fileName + ".bak")) {
+            fileHandler.restoreBackup(fileName);
+            items.clear();
+            skippedLines = 0;
+            parseLines(fileHandler.readLines(fileName));
+        }
     }
 
     private void parseLines(List<String> lines) {
