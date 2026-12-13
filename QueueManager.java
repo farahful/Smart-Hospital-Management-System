@@ -1,0 +1,114 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.finalproject;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.time.LocalDateTime;
+import java.util.Collections;
+
+public class QueueManager {
+    private final Repository<QueueTicket> ticketRepo;
+    private final Map<String, PriorityQueue<QueueTicket>> queues = new HashMap<>();
+    private final List<IQueueObserver> observers = new ArrayList<>();
+
+    public QueueManager(Repositry<QueueTicket> ticketRepo) {
+        if(ticketRepo==null){
+            throw new IllegalArgumentException("Ticket repo Can't be null");
+        }
+        this.ticketRepo = ticketRepo;
+        
+    }
+    public void addObserver(IQueueObserver o){
+       
+        observers.add(o);
+    }
+    
+    public void removeObserver(IQueueObserver o){
+        observers.remove(o);
+    }
+    public QueueTicket enqueue(QueueTicket t)throws HospitalException {
+        
+        if(t==null){
+            throw new IllegalArgumentException("Ticket Can't be null");
+        }
+        ticketRepo.add(t);
+        notifyObservers(t.getDoctorId());
+        return t;
+    }
+    public void skip(String ticketNo) throws HospitalException {
+        QueueTicket t = getTicket(ticketNo);
+        t.changeStatus(TicketStatus.WAITING);     
+        t.setArrivalTime(LocalDateTime.now());    
+        ticketRepo.update(t);
+        notifyObservers(t.getDoctorId());
+    }
+    public void cancel(String ticketNo){
+        QueueTicket t = getTicket(ticketNo);
+        t.changeStatus(TicketStatus.LEFT); 
+        ticketRepo.update(t);
+        notifyObservers(t.getDoctorId());
+    }
+    public QueueTicket callNext(String doctorId){
+        List<QueueTicket> waiting = getWaiting(doctorId);   
+        if (waiting.isEmpty()) {
+            throw new InvalidOperationException("Call next patient", "Queue is empty");
+        }
+        QueueTicket t = waiting.get(0);
+        t.changeStatus(TicketStatus.CALLED);
+        ticketRepo.update(t);
+        notifyObservers(doctorId);
+        return t;
+    }
+    public void markStatus(String ticketNo,TicketStatus s){
+        QueueTicket t=getTicket(ticketNo);
+        t.changeStatus(s);
+        ticketRepo.update(t);
+        notifyObservers(t.getDoctorId());
+    }
+    public QueueTicket findByNumber(String ticketNo){
+        return ticketRepo.findById(ticketNo);
+    }
+    public List<QueueTicket> getWaiting(String doctorId){
+        List<QueueTicket> waiting=new ArrayList<>();
+        for(QueueTicket t : ticketRepo.findAll()){
+            if(t.getDoctorId().equals((doctorId))&&t.getStatus()==TicketStatus.WAITING){
+                waiting.add(t);
+        
+            }
+        }
+        Collections.sort(waiting); 
+        return waiting;
+    }
+    public QueueTicket getCurrent(String doctorId){
+        for(QueueTicket t : ticketRepo.findAll()){
+            if(t.getDoctorId().equals((doctorId))&&(t.getStatus()==TicketStatus.CALLED
+                    ||t.getStatus()==TicketStatus.IN_CONSULTATION)){
+                return t;
+            }}
+            return null;
+    }
+    public int getWaiting(){
+        int count=0;
+        for(QueueTicket t:ticketRepo.findAll()){
+            if(t.getStatus()==TicketStatus.WAITING){
+                count++;
+            }
+        }
+        return count;
+    }
+    
+    private void notifyObservers(String doctorId) {
+        List<QueueTicket> waiting = getWaiting(doctorId);
+        for (IQueueObserver o : new ArrayList<>(observers)) {   
+            o.onQueueChanged(doctorId, waiting);
+        }}
+    //helper
+    private QueueTicket getTicket(String ticketNo) throws RecordNotFoundException {
+        QueueTicket t = ticketRepo.findById(ticketNo);
+        if (t == null) throw new RecordNotFoundException("Ticket", ticketNo);
+        return t;
+    }
+}

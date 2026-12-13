@@ -20,7 +20,7 @@ public class Appointment implements Identifiable {
     private String reason;
     private AppointmentStatus status;
     private String createdBy;
-    private static int count = 0;
+
 
     @Override
     public String getId() {
@@ -63,16 +63,16 @@ public class Appointment implements Identifiable {
         throw new IllegalArgumentException("Invalid appointment id (expected APT-001): " + id);
     }
         this.status = AppointmentStatus.SCHEDULED;
-        if (!isValidNumericId(patientId)) {
+        if (!isValidId(patientId,"PAT")) {
             throw new IllegalArgumentException("Invalid patient id: " + patientId);
         }
-        if (!isValidNumericId(doctorId)) {
+        if (!isValidId(doctorId,"DOC")) {
             throw new IllegalArgumentException("Invalid doctor id: " + doctorId);
         }
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("Invalid reason: must not be empty");
         }
-        if (!isValidNumericId(createdBy)) {
+        if (!isValidId(createdBy,"WRK")) {
             throw new IllegalArgumentException("Invalid worker id: " + createdBy);
         }
         Validator.validateAppointmentDate(date, time);
@@ -85,14 +85,15 @@ public class Appointment implements Identifiable {
         this.createdBy = createdBy;
     }
 
-    public static boolean isValidNumericId(String id) {
-        return id != null && id.matches("\\d+");
-    }
+    private static boolean isValidId(String id, String prefix) {
+    return id != null && id.matches(prefix + "-\\d{3,}");
+}
+// patientId -> "PAT", doctorId -> "WRK", createdBy -> "WRK"
 
     public void changeStatus(AppointmentStatus next) {
         if (!status.canTransitionTo(next)) {
-            throw new InvalidOperationException(
-                    "Invalid appointment status change: " + status + " -> " + next);
+            throw new InvalidOperationException("changeStatus",
+        "Invalid appointment status change: " + status + " -> " + next);
         }
         status = next;
 
@@ -109,7 +110,7 @@ public class Appointment implements Identifiable {
     }
 
     @Override
-    public String toCSV() {
+    public String toCsv() {
         return String.join(",", id, patientId, doctorId, date.toString(),
                 time.toString(), reason, status.name(), createdBy);
     }
@@ -125,12 +126,6 @@ public class Appointment implements Identifiable {
             LocalDate.parse(p[3]), LocalTime.parse(p[4]), p[5], p[7]);
                                      
     a.status = AppointmentStatus.valueOf(p[6]);
-
-    int number = Integer.parseInt(p[0].substring(4));  //If the loaded ID's number is higher than count, 
-    //count is raised to match
-    if (number > count) {
-        count = number;                 // new ids continue after the loaded ones
-    }
     return a;
 }
 
