@@ -6,6 +6,8 @@ import util.Validator;
  // medicineId|name|unitPrice|dosage|frequency|days|qty|dispensed              (no instructions)
  // medicineId|name|unitPrice|dosage|frequency|days|qty|dispensed|instructions (with instructions)
  // e.g. MED-001|Panadol|25.5|500mg|3/day|5|15|false
+
+// Rosheta ll dawa wahed 
 public class PrescriptionItem {
     
     // Variables 

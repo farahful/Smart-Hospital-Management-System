@@ -1,65 +1,67 @@
-package gui.core;
+public class MainFrame{
+private final PharmacyService pharmacyService;
+private final PrescriptionService prescriptionService;
+private final InventoryService inventoryService;
+private final PatientService patientService;
+private final ConsultationService consultationService;
+private final DashboardService dashboardService;
+private final ReportService reportService;
+private PrescriptionPanel prescriptionPanel;
 
-import javafx.scene.Scene;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
-public class MainFrame {
-    public static final String LOGIN         = "LOGIN";
-    public static final String DASHBOARD     = "DASHBOARD";
-    public static final String WORKERS       = "WORKERS";
-    public static final String PATIENTS      = "PATIENTS";
-    public static final String DOCTORS_DEPTS = "DOCTORS_DEPTS";
-    public static final String APPOINTMENTS  = "APPOINTMENTS";
-    public static final String CHECKIN       = "CHECKIN";
-    public static final String QUEUE         = "QUEUE";
-    public static final String CONSULTATION  = "CONSULTATION";
-    public static final String PRESCRIPTION  = "PRESCRIPTION";
-    public static final String PHARMACY      = "PHARMACY";
-    public static final String BILLING       = "BILLING";
-    public static final String REPORTS       = "REPORTS";
-    public static final String DIRECTORY     = "DIRECTORY";
+public MainFrame(AuthService auth, HospitalFacade facade,
+                 PharmacyService pharmacyService, PrescriptionService prescriptionService,
+                 InventoryService inventoryService, PatientService patientService,
+                 ConsultationService consultationService,
+                 DashboardService dashboardService, ReportService reportService
+                ) {
+    this.auth = auth;
+    this.pharmacyService = pharmacyService;
+    this.prescriptionService = prescriptionService;
+    this.inventoryService = inventoryService;
+    this.patientService = patientService;
+    this.consultationService = consultationService;
+    this.dashboardService = dashboardService;
+    this.reportService = reportService;
+    buildPanels();
+}
 
-    private Stage stage;
-    private Scene scene;
-    private BorderPane root;
-    private StackPane container;
-    private VBox sidebar;
-    private final Map<String, Pane> panels = new LinkedHashMap<>();
 
-    public MainFrame(Stage stage) {
-        this.stage = stage;
-        // TODO [FA]: inject AuthService, HospitalFacade, and services; init Scene & buildPanels()
+private void buildPanels() {
+   
+    prescriptionPanel = new PrescriptionPanel(this, prescriptionService, inventoryService,
+            patientService, consultationService);
+    addPanel(PRESCRIPTION, prescriptionPanel);
+    addPanel(PHARMACY, new PharmacyPanel(this, pharmacyService, inventoryService, auth));
+    addPanel(DASHBOARD, new DashboardPanel(this, dashboardService, auth));
+    addPanel(REPORTS, new ReportsPanel(this, reportService));
+}
+
+
+private void addPanel(String name, Pane panel) {
+    panel.setVisible(false);
+    cards.getChildren().add(panel);
+    panels.put(name, panel);
+}
+
+public void openPrescription(String consultationId) {
+    prescriptionPanel.setConsultation(consultationId);
+    showPanel(PRESCRIPTION);
+}
+
+public void showPanel(String name) {
+    if (!auth.hasPermission(name)) {
+        Theme.showError(getScene().getWindow(), "You do not have access to this screen.");
+        return;
     }
-
-    private void buildPanels() {
-        // === [A] LOGIN, WORKERS, PATIENTS, DOCTORS_DEPTS ===
-
-        // === [N] APPOINTMENTS, CHECKIN, QUEUE, CONSULTATION, DIRECTORY ===
-
-        // === [FE] PRESCRIPTION, PHARMACY, DASHBOARD, REPORTS ===
-
-        // === [FA] BILLING ===
+    Pane target = panels.get(name);
+    if (target == null) {
+        return;
     }
-
-    public void registerPanel(String name, Pane panel) {
-        // TODO [FA]
+    panels.values().forEach(p -> p.setVisible(false));
+    target.setVisible(true);
+    if (target instanceof Refreshable r) {
+        r.refresh();
     }
-
-    public void showPanel(String name) {
-        // TODO [FA]
-    }
-
-    public void onLoginSuccess(Object worker) {
-        // TODO [FA]
-    }
-
-    public void logout() {
-        // TODO [FA]
-    }
+}
 }

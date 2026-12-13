@@ -11,6 +11,7 @@ import util.Validator;
  // id,name,genericName,category,price,quantity,reorderLevel,expiryDate,contraindications
  // MED-001,Panadol,Paracetamol,Painkiller,25.5,100,10,2027-06-30,Aspirin;Ibuprofen
 
+// Class for one kind of medicine holds all its data 
 public class Medicine implements Identifiable  {
     
     // Variables

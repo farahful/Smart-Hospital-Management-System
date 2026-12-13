@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import exception.ValidationException;
 import util.Validator;
 
+// Class for the pharmacist
 public class Pharmacist extends Worker {
 
     // Variables

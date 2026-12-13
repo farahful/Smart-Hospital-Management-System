@@ -8,7 +8,7 @@ import exception.InvalidOperationException;
 import exception.ValidationException;
 import util.Validator;
 
-
+// el rosheta kolaha 
 public class Prescription implements Identifiable{
     
     // Variables
