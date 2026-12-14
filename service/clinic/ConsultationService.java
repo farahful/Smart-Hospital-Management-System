@@ -1,14 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package service;
 
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.ArrayList;
+import exception.InvalidOperationException;
+import exception.RecordNotFoundException;
+import io.Repository;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import model.Appointment;
+import model.AppointmentStatus;
+import model.Consultation;
+import model.QueueTicket;
+import model.TicketStatus;
+import util.IdGenerator;
 public class ConsultationService {
 
     private Repository<Consultation> consultationRepo;
@@ -16,7 +20,7 @@ public class ConsultationService {
     private AppointmentService appointmentService;
     private IdGenerator idGenerator;
 
-    public ConsultationService(Repository consultationRepo, QueueManager queueManager, AppointmentService appointmentService, IdGenerator idGenerator) {
+    public ConsultationService(Repository <Consultation> consultationRepo, QueueManager queueManager, AppointmentService appointmentService, IdGenerator idGenerator) {
         if (consultationRepo == null) {
             throw new IllegalArgumentException("Consultation repo Can't be null");
         }
@@ -29,7 +33,7 @@ public class ConsultationService {
         this.idGenerator = idGenerator;
     }
 
-    public Consultation startConsultation(String ticketNo) {
+   public Consultation startConsultation(String ticketNo) {
         QueueTicket t = queueManager.findByNumber(ticketNo);
         if (t == null) {
             throw new RecordNotFoundException("Ticket", ticketNo);
@@ -37,9 +41,10 @@ public class ConsultationService {
         if (t.getStatus() != TicketStatus.CALLED) {
             throw new InvalidOperationException("start Consultation", "Ticket must be Called");
         }
-        Consultation c = newConsultation(idGenerator.nextId("CON"), t.getAppointmentId(), t.getPatientId(),
+        Consultation c = new Consultation(idGenerator.nextId("CON"), t.getAppointmentId(), t.getPatientId(),
                  t.getDoctorId(), LocalDateTime.now());
 
+        consultationRepo.add(c);                                // was never saved
         queueManager.markStatus(ticketNo, TicketStatus.IN_CONSULTATION);
         if (!t.getAppointmentId().isEmpty()) {                 // walk-ins have no appointment
             appointmentService.changeStatus(t.getAppointmentId(), AppointmentStatus.IN_CONSULTATION);
@@ -50,7 +55,7 @@ public class ConsultationService {
     }
 
     public void saveDraft(Consultation c) {
-        consultationRepo.update();
+        consultationRepo.update(c);
     }
 
     public void finishConsultation(String id) {
@@ -60,7 +65,7 @@ public class ConsultationService {
         }
         c.finish();
         consultationRepo.update(c);
-        QueueTicket t = queueManager.getCurrent(c.getDoctorId());   // the doctor's active ticket
+        QueueTicket t = queueManager.getCurrent(c.getDoctorId());   
         if (t != null) {
             queueManager.markStatus(t.getTicketNo(), TicketStatus.DONE);
         }

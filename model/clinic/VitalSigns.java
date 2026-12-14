@@ -1,13 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package model;
 
-/**
- *
- * @author haysha
- */
+import exception.ValidationException;
+import util.Validator;
 public class VitalSigns {
     private double temperature;
     private int systolic,diastolic;

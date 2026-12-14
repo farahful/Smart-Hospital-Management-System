@@ -1,16 +1,12 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package model;
+
+import exception.InvalidOperationException;
+import exception.ValidationException;
+import util.Validator;
+
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-
-/**
- *
- * @author haysha
- */
 public class Appointment implements Identifiable {
 
     private String id;
@@ -66,7 +62,7 @@ public class Appointment implements Identifiable {
         if (!isValidId(patientId,"PAT")) {
             throw new IllegalArgumentException("Invalid patient id: " + patientId);
         }
-        if (!isValidId(doctorId,"DOC")) {
+        if (!isValidId(doctorId,"WRK")) {
             throw new IllegalArgumentException("Invalid doctor id: " + doctorId);
         }
         if (reason == null || reason.isBlank()) {
@@ -88,7 +84,6 @@ public class Appointment implements Identifiable {
     private static boolean isValidId(String id, String prefix) {
     return id != null && id.matches(prefix + "-\\d{3,}");
 }
-// patientId -> "PAT", doctorId -> "WRK", createdBy -> "WRK"
 
     public void changeStatus(AppointmentStatus next) {
         if (!status.canTransitionTo(next)) {
@@ -101,7 +96,7 @@ public class Appointment implements Identifiable {
 
     public void reschedule(LocalDate date, LocalTime time) {
         if (status != AppointmentStatus.CONFIRMED && status != AppointmentStatus.SCHEDULED) {
-            throw new InvalidOperationException("Cannot reschedule an appointment that is " + status);
+            throw new InvalidOperationException("reschedule","Cannot reschedule an appointment that is " + status);
 
         }
         Validator.validateAppointmentDate(date, time);

@@ -1,11 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package model;
+
+import exception.InvalidOperationException;
+import exception.ValidationException;
+
 
 import java.time.LocalDateTime;
-
 public class QueueTicket implements Identifiable, Comparable<QueueTicket> {
 
     private String ticketNo;
@@ -82,7 +81,7 @@ public class QueueTicket implements Identifiable, Comparable<QueueTicket> {
     public void changeStatus(TicketStatus next) {
         if (!status.canTransitionTo(next)) {
             throw new InvalidOperationException("changeStatus",
-                    "Invalid appointment status change: " + status + " -> " + next);
+                    "Invalid ticket status change: " + status + " -> " + next);
         }
         status = next;
     }

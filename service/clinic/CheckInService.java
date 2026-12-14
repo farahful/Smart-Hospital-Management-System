@@ -1,8 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package service;
+
+import exception.InvalidOperationException;
+import exception.RecordNotFoundException;
+import java.time.LocalTime;
+import model.Appointment;
+import model.AppointmentStatus;
+import model.Doctor;
+import model.Priority;
+import model.QueueTicket;
+import util.IdGenerator;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 public class CheckInService {
@@ -24,30 +31,25 @@ public class CheckInService {
         this.idGenerator = idGenerator;
     }
     
-    public QueueTicket checkIn(String appointmentId){
-        for(Appointment a : new appointmentService.findById(appointmentId)){
-            if((a.getStatus()==AppointmentStatus.CONFIRMED
-                    ||a.getStatus()==AppointmentStatus.SCHEDULED)
-                    &&a.getDate()==LocalDate.now()){
-                a.changeStatus(AppointmentStatus.CHECKED_IN);
-                QueueTicket t=new QueueTicket(idGenerator.nextId("TKT"),a.getPatientId(),a.getDoctorId(),
-                a.getId(),Priority.NORMAL,LocalDateTime.now());
-                queueManager.enqueue(t);  
-                return t;
-            }
-            
-            
+   public QueueTicket checkIn(String appointmentId){
+        Appointment a = appointmentService.findById(appointmentId);
+        if (a == null) {
+            throw new RecordNotFoundException("Appointment", appointmentId);
         }
-        return null;
-        
+        if (a.getStatus() != AppointmentStatus.CONFIRMED && a.getStatus() != AppointmentStatus.SCHEDULED) {
+            throw new InvalidOperationException("Check-in", "Cannot check in a " + a.getStatus() + " appointment");
+        }
+        if (!a.getDate().equals(LocalDate.now())) {
+            throw new InvalidOperationException("Check-in", "Check-in is only allowed on the appointment day");
+        }
+        QueueTicket t = new QueueTicket(idGenerator.nextId("TKT"), a.getPatientId(), a.getDoctorId(),
+                a.getId(), Priority.NORMAL, LocalDateTime.now());
+        queueManager.enqueue(t);
+        appointmentService.changeStatus(a.getId(), AppointmentStatus.CHECKED_IN);   // saved through the service
+        return t;
     }
-    
-    public void setPriority(String ticketNo,Priority p){
-        QueueTicket t= queueManager.findByNumber(ticketNo);
-         if (t == null) {
-            throw new RecordNotFoundException("Ticket", ticketNo);
-        }
-        t.setPriority(p);  
+   public void setPriority(String ticketNo,Priority p){
+         queueManager.setPriority(ticketNo, p);  
         
     }
     public void cancelCheckIn(String ticketNo){
@@ -58,7 +60,7 @@ public class CheckInService {
         queueManager.cancel(ticketNo);                                       
 
         if (!t.getAppointmentId().isEmpty()) {                              
-            appointmentService.changeStatus(t.getAppointmentId(), AppointmentStatus.CANCELLED;
+            appointmentService.changeStatus(t.getAppointmentId(), AppointmentStatus.CANCELLED);
         }
     }
     public QueueTicket walkIn(String patientId, String doctorId,Priority p){

@@ -1,12 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package model;
+
+import exception.InvalidOperationException;
+import exception.ValidationException;
+
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
 public class Consultation implements Identifiable {
 
     private String id;
@@ -19,18 +18,18 @@ public class Consultation implements Identifiable {
     private LocalDate followUpDate;
 
     public Consultation(String id, String appointmentId, String patientId, String doctorId, LocalDateTime startTime) {
-        if (!isValidId(patientId, "CON")) {
+        if (!isValidId(id, "CON")) {
             throw new IllegalArgumentException("Invalid consultation id (expected CON-001): " + id);
         }
         if (appointmentId == null || appointmentId.isBlank()) {
             appointmentId = "";                          // walk-in
-        } else if (! !isValidId(patientId, "APT")) {
+        } else if (! !isValidId(appointmentId, "APT")) {
             throw new IllegalArgumentException("Invalid appointment id: " + appointmentId);
         }
         if (!isValidId(patientId, "PAT")) {
             throw new IllegalArgumentException("Invalid patient id: " + patientId);
         }
-        if (!isValidId(doctorId, "DOC")) {
+        if (!isValidId(doctorId, "WRK")) {
             throw new IllegalArgumentException("Invalid doctor id: " + doctorId);
         }
         if (startTime == null) {
@@ -127,12 +126,17 @@ public class Consultation implements Identifiable {
         return followUpDate;
     }
 
-    @Override
+  
+        @Override
     public String toCsv() {
         return String.join(",", id, appointmentId, patientId, doctorId, symptoms,
-                diagnosis, notes, vitals.toCsv(), startTime.toString(), endTime.toString(),
-                followUpDate.toString());
+                diagnosis, notes,
+                vitals == null ? "" : vitals.toCsv(),          // empty until entered (drafts are saved)
+                startTime.toString(),
+                endTime == null ? "" : endTime.toString(),     // empty while open
+                followUpDate == null ? "" : followUpDate.toString());
     }
+  
 
     public static Consultation fromCsv(String line) {
         String[] p = line.split(",", -1);
@@ -162,10 +166,10 @@ public class Consultation implements Identifiable {
         if (isFinished()) {
         throw new InvalidOperationException("finish", "Consultation is already finished");
     }
-        if(symptoms==null){
+        if(symptoms==null|| symptoms.isBlank()){
             throw new IllegalArgumentException("Symptoms Can't Be Empty");
         }
-        if(diagnosis==null){
+        if(diagnosis==null|| diagnosis.isBlank()){
             throw new IllegalArgumentException("Diagnosis Can't Be Empty");
         }
         
