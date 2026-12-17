@@ -23,7 +23,7 @@ public class Consultation implements Identifiable {
         }
         if (appointmentId == null || appointmentId.isBlank()) {
             appointmentId = "";                          // walk-in
-        } else if (! !isValidId(appointmentId, "APT")) {
+        } else if (!isValidId(appointmentId, "APT")) {
             throw new IllegalArgumentException("Invalid appointment id: " + appointmentId);
         }
         if (!isValidId(patientId, "PAT")) {
@@ -79,6 +79,9 @@ public class Consultation implements Identifiable {
          if(followUpDate==null){
             throw new IllegalArgumentException("Invalid Follow UP Date");
         }
+        if (!followUpDate.isAfter(LocalDate.now())) {
+        throw new ValidationException("Follow-up date must be after today");
+    }
         this.followUpDate = followUpDate;
     }
 
@@ -164,13 +167,13 @@ public class Consultation implements Identifiable {
     }
     public void finish(){
         if (isFinished()) {
-        throw new InvalidOperationException("finish", "Consultation is already finished");
+        throw new ValidationException( "Consultation is already finished");
     }
         if(symptoms==null|| symptoms.isBlank()){
-            throw new IllegalArgumentException("Symptoms Can't Be Empty");
+            throw new ValidationException("Symptoms Can't Be Empty");
         }
         if(diagnosis==null|| diagnosis.isBlank()){
-            throw new IllegalArgumentException("Diagnosis Can't Be Empty");
+            throw new ValidationException("Diagnosis Can't Be Empty");
         }
         
         endTime=LocalDateTime.now();

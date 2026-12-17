@@ -97,6 +97,19 @@ public class PatientDirectory {
         return appointmentService.getByPatient(patientId);
 
     }
+    private int compare(Patient p1, Patient p2, String field) {
+    String key = field == null ? "" : field.trim().toLowerCase();
+    switch (key) {
+        case "name":
+            return p1.getFullName().compareToIgnoreCase(p2.getFullName());
+        case "age":
+            return Integer.compare(p1.getAge(), p2.getAge());
+        case "registrationdate":
+            return p1.getRegistrationDate().compareTo(p2.getRegistrationDate());
+        default:
+            throw new IllegalArgumentException("Unknown sort field: " + field);
+    }
+}
 
    
 }

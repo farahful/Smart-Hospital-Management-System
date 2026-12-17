@@ -1,17 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.finalproject;
+package service;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import exception.InvalidOperationException;
+import exception.RecordNotFoundException;
 import java.time.LocalTime;
-import java.util.List;
-import java.util.Comparator;
-import java.util.ArrayList;
-import java.util.Set;
-import java.util.HashSet;
+import model.Appointment;
+import model.AppointmentStatus;
+import model.Doctor;
+import model.Priority;
+import model.QueueTicket;
+import util.IdGenerator;
+
 
 public class AppointmentService {
 
@@ -54,7 +52,7 @@ public class AppointmentService {
         }
         Validator.validateAppointmentDate(d, t);
         if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("Invalid reason: must not be empty");
+            throw new ValidationExceptionException("Invalid reason: must not be empty");
         }
 
         List<Appointment> dayList = new ArrayList<>();

@@ -51,35 +51,40 @@ public class Appointment implements Identifiable {
         return createdBy;
     }
 
-    public Appointment(String id,String patientId, String doctorId, LocalDate date,
-            LocalTime time, String reason, String createdBy) {
+   public Appointment(String id, String patientId, String doctorId, LocalDate date,
+        LocalTime time, String reason, String createdBy) {
+    this(id, patientId, doctorId, date, time, reason, createdBy, true);
+}
 
-        
-         if (id == null || !id.matches("APT-\\d{3,}")) {
+private Appointment(String id, String patientId, String doctorId, LocalDate date,
+        LocalTime time, String reason, String createdBy, boolean checkDate) {
+    if (id == null || !id.matches("APT-\\d{3,}")) {
         throw new IllegalArgumentException("Invalid appointment id (expected APT-001): " + id);
     }
-        this.status = AppointmentStatus.SCHEDULED;
-        if (!isValidId(patientId,"PAT")) {
-            throw new IllegalArgumentException("Invalid patient id: " + patientId);
-        }
-        if (!isValidId(doctorId,"WRK")) {
-            throw new IllegalArgumentException("Invalid doctor id: " + doctorId);
-        }
-        if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException("Invalid reason: must not be empty");
-        }
-        if (!isValidId(createdBy,"WRK")) {
-            throw new IllegalArgumentException("Invalid worker id: " + createdBy);
-        }
-        Validator.validateAppointmentDate(date, time);
-        this.patientId = patientId;
-        this.doctorId = doctorId;
-        this.id = id;
-        this.date = date;
-        this.time = time;
-        this.reason = reason;
-        this.createdBy = createdBy;
+    if (!isValidId(patientId, "PAT")) {
+        throw new IllegalArgumentException("Invalid patient id: " + patientId);
     }
+    if (!isValidId(doctorId, "WRK")) {
+        throw new IllegalArgumentException("Invalid doctor id: " + doctorId);
+    }
+    if (reason == null || reason.isBlank()) {
+        throw new IllegalArgumentException("Invalid reason: must not be empty");
+    }
+    if (!isValidId(createdBy, "WRK")) {
+        throw new IllegalArgumentException("Invalid worker id: " + createdBy);
+    }
+    if (checkDate) {
+        Validator.validateAppointmentDate(date, time);
+    }
+    this.status = AppointmentStatus.SCHEDULED;
+    this.id = id;
+    this.patientId = patientId;
+    this.doctorId = doctorId;
+    this.date = date;
+    this.time = time;
+    this.reason = reason;
+    this.createdBy = createdBy;
+}
 
     private static boolean isValidId(String id, String prefix) {
     return id != null && id.matches(prefix + "-\\d{3,}");
@@ -118,7 +123,7 @@ public class Appointment implements Identifiable {
         throw new ValidationException("Bad appointment line: " + line);
     }
     Appointment a = new Appointment(p[0],p[1], p[2],
-            LocalDate.parse(p[3]), LocalTime.parse(p[4]), p[5], p[7]);
+            LocalDate.parse(p[3]), LocalTime.parse(p[4]), p[5], p[7],false);
                                      
     a.status = AppointmentStatus.valueOf(p[6]);
     return a;

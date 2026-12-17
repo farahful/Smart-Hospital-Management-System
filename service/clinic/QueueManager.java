@@ -63,6 +63,7 @@ public class QueueManager {
         QueueTicket t = getTicket(ticketNo);
         t.changeStatus(TicketStatus.LEFT); 
         ticketRepo.update(t);
+         syncQueue(t);
         notifyObservers(t.getDoctorId());
     }
     public QueueTicket callNext(String doctorId){

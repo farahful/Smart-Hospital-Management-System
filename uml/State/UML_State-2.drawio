@@ -1,0 +1,183 @@
+<?xml version="1.0" ?>
+<mxfile host="app.diagrams.net">
+  <diagram name="State Diagrams" id="d1">
+    <mxGraphModel grid="1" gridSize="10" page="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="c2" value="Appointment" style="text;html=1;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="0" width="200" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="" style="ellipse;html=1;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="52" y="133" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="Scheduled" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="120" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c5" value="Confirmed" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="120" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c6" value="Checked-In" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="660" y="120" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c7" value="In Consultation" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="120" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c8" value="Completed" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="120" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c9" value="Cancelled" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="320" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c10" value="No-Show" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="320" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c11" value="book" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c3" target="c4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c12" value="confirm" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c4" target="c5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c13" value="check-in" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c5" target="c6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c14" value="call" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c6" target="c7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c15" value="finish" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c7" target="c8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c16" value="check-in" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.5;exitY=0;entryX=0.3;entryY=0;" edge="1" parent="1" source="c4" target="c6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="60"/>
+              <mxPoint x="702" y="60"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c17" value="reschedule" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0;exitY=0.2;entryX=0.2;entryY=0;" edge="1" parent="1" source="c4" target="c4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="130"/>
+              <mxPoint x="140" y="90"/>
+              <mxPoint x="208" y="90"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" value="reschedule" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.6;exitY=0;entryX=0.9;entryY=0;" edge="1" parent="1" source="c5" target="c5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="504" y="85"/>
+              <mxPoint x="546" y="85"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" value="no-show" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.3;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="c4" target="c10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c20" value="no-show" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.2;exitY=1;entryX=0.9;entryY=0;" edge="1" parent="1" source="c5" target="c10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="448" y="230"/>
+              <mxPoint x="306" y="230"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" value="cancel" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.8;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="c4" target="c9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="292" y="270"/>
+              <mxPoint x="448" y="270"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" value="cancel" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.6;exitY=1;entryX=0.6;entryY=0;" edge="1" parent="1" source="c5" target="c9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c23" value="cancel" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="c6" target="c9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="730" y="345"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="131" width="28" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="c25" value="" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c8" target="c24">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c26" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="476" y="420" width="28" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="c27" value="" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c9" target="c26">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c28" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="236" y="420" width="28" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="c29" value="" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c10" target="c28">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c30" value="Queue Ticket" style="text;html=1;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="200" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="c31" value="" style="ellipse;html=1;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="52" y="613" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="c32" value="Waiting" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="600" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c33" value="Called" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="600" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c34" value="In Consultation" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="600" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c35" value="Done" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="600" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c36" value="Left" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="780" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c37" value="check-in / walk-in" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c31" target="c32">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-20" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" value="call next" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" edge="1" parent="1" source="c32" target="c33">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c39" value="skip (not present)" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="c33" target="c32">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" value="start consultation" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c33" target="c34">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c41" value="finish" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c34" target="c35">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c42" value="cancel" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.5;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="c32" target="c36">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c43" value="cancel" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;exitX=0.5;exitY=1;entryX=0.8;entryY=0;" edge="1" parent="1" source="c33" target="c36">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c44" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="611" width="28" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="c45" value="" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c35" target="c44">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c46" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="406" y="880" width="28" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="c47" value="" style="html=1;rounded=1;fontSize=11;labelBackgroundColor=default;endArrow=open;" edge="1" parent="1" source="c36" target="c46">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
