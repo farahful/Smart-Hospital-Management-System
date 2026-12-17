@@ -1,99 +1,93 @@
 package util;
+import java.util.*;
 
-import exception.ValidationException;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.List;
-import java.util.Map;
+public class Validator {
 
-public final class Validator {
-    private Validator() {}
+    public static void requireNotEmpty(String value , String fieldName){
+        if(value == null || value.trim().isEmpty() || value.contains(",")){
+            throw new IllegalArgumentException("Invalid " + fieldName + "!");
+        }      
+    }
+    
+    public static void validatePhone(String phone){
+        if(phone == null||phone.trim().isEmpty()||!phone.matches("01[0-9]{9}")){
+            throw new IllegalArgumentException("Invalid phone number!");    
+        }
+    }
+    
+    public static void validateEmail(String email){
+        if(email == null||email.trim().isEmpty()||!email.matches("[a-zA-Z0-9._]+@[a-zA-Z]+\\.[a-zA-Z]{2,}")){
+            throw new IllegalArgumentException("Invalid email!");
+        }
+    }
+   
+    public static void validatePerson(String name, int age, String gender, String phone, String email){
+        validatePhone(phone);
+        validateEmail(email);
+        validateAge(age);
+        validateName(name);
+        validateGender(gender);
+    }   
 
-    // === [FA] Core Parsers & Billing ===
-    public static int parseInt(String text, String fieldName) throws ValidationException {
-        // TODO [FA]
-        return 0;
+    public static void validateGender(String gender){
+        if(gender == null||gender.trim().isEmpty()||(!gender.equals("Male")&&!gender.equals("Female"))){
+            throw new IllegalArgumentException("Invalid gender!");
+        }
     }
 
-    public static double parseDouble(String text, String fieldName) throws ValidationException {
-        // TODO [FA]
-        return 0.0;
+    public static void validateAge(int age){
+        if(age>=100||age<0){
+            throw new IllegalArgumentException("Invalid age!");
+        }
+    }
+    
+    public static void validateName(String name){
+        if(name==null||name.trim().isEmpty()||!name.matches("[a-zA-Z ]+")){
+            throw new IllegalArgumentException("Invalid name!");
+        }
     }
 
-    public static LocalDate parseDate(String text, String fieldName) throws ValidationException {
-        // TODO [FA]
-        return null;
+    public static void validateBloodType(String t){
+        if(t==null||!t.matches("(A|B|AB|O)[+-]")){
+               throw new IllegalArgumentException("Invalid blood type!"); 
+        }
+    }
+ 
+    public static void validateCredentials(String user, String pass){
+        requireNotEmpty(user, "Username");
+        requireNotEmpty(pass, "Password");
+    }    
+
+    public static void validateNewWorker(Map<String,String> data){
+
+        if(data == null){
+            throw new IllegalArgumentException("Invalid worker data!");
+        }
+
+        requireNotEmpty(data.get("username"), "Username");
+        requireNotEmpty(data.get("password"), "Password");
+        requireNotEmpty(data.get("salary"), "Salary");
+        requireNotEmpty(data.get("hire date"), "Hire date");
+        double salary = parseDouble(data.get("salary"), "Salary");
+        validateNonNegative(salary, "Salary");
+        parseDate(data.get("hire date"), "Hire date");
     }
 
-    public static LocalTime parseTime(String text, String fieldName) throws ValidationException {
-        // TODO [FA]
-        return null;
-    }
+    public static void validateDepartmentName(String name, List<Department> all){
 
-    public static void validateNonNegative(double v, String fieldName) throws ValidationException {
-        // TODO [FA]
-    }
+        requireNotEmpty(name, "Department name");
 
-    public static void validateAmount(double amount, double balance) throws ValidationException {
-        // TODO [FA]
-    }
+        if(all == null){
+            throw new IllegalArgumentException("Invalid department list!");
+        }
+        if(!name.matches("[a-zA-Z ]+")){
+            throw new IllegalArgumentException("Invalid department name!");
+        }
 
-    // === [A] People, Staff & Departments ===
-    public static void requireNotEmpty(String value, String fieldName) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validatePerson(String name, int age, String gender, String phone, String email) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validatePhone(String phone) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validateEmail(String email) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validateBloodType(String t) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validateCredentials(String user, String pass) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validateNewWorker(Map<String, String> data) throws ValidationException {
-        // TODO [A]
-    }
-
-    public static void validateDepartmentName(String name, List<?> all) throws ValidationException {
-        // TODO [A]
-    }
-
-    // === [N] Clinic, Appointments & Vitals ===
-    public static void validateAppointmentDate(LocalDate d, LocalTime t) throws ValidationException {
-        // TODO [N]
-    }
-
-    public static void validateVitals(double temp, int sys, int dia, int hr, double w, double h) throws ValidationException {
-        // TODO [N]
-    }
-
-    public static void validateSelection(int selectedRow) throws ValidationException {
-        // TODO [N]
-    }
-
-    // === [FE] Pharmacy, Prescriptions & Reports ===
-    public static void validateMedicine(String name, double price, int qty, int reorder, LocalDate expiry) throws ValidationException {
-        // TODO [FE]
-    }
-
-    public static void validateDateRange(LocalDate from, LocalDate to) throws ValidationException {
-        // TODO [FE]
-    }
-
-    public static void validateDosage(String dosage, String frequency, int days, int quantity) throws ValidationException {
-        // TODO [FE]
+        for(Department d : all){
+            if(d.getName().equalsIgnoreCase(name.trim())){
+                throw new IllegalArgumentException("Department already exists!");
+            }
+        }
     }
 }
