@@ -1,65 +1,36 @@
 package gui.core;
 
-import javafx.scene.Scene;
-import javafx.scene.layout.BorderPane;
+import gui.people.*;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import service.people.*;
+import java.util.function.BiConsumer;
 
 public class MainFrame {
-    public static final String LOGIN         = "LOGIN";
-    public static final String DASHBOARD     = "DASHBOARD";
-    public static final String WORKERS       = "WORKERS";
-    public static final String PATIENTS      = "PATIENTS";
-    public static final String DOCTORS_DEPTS = "DOCTORS_DEPTS";
-    public static final String APPOINTMENTS  = "APPOINTMENTS";
-    public static final String CHECKIN       = "CHECKIN";
-    public static final String QUEUE         = "QUEUE";
-    public static final String CONSULTATION  = "CONSULTATION";
-    public static final String PRESCRIPTION  = "PRESCRIPTION";
-    public static final String PHARMACY      = "PHARMACY";
-    public static final String BILLING       = "BILLING";
-    public static final String REPORTS       = "REPORTS";
-    public static final String DIRECTORY     = "DIRECTORY";
 
-    private Stage stage;
-    private Scene scene;
-    private BorderPane root;
-    private StackPane container;
-    private VBox sidebar;
-    private final Map<String, Pane> panels = new LinkedHashMap<>();
+    private final AuthService auth;
+    private final WorkerService workerService;
+    private final PatientService patientService;
+    private final DoctorService doctorService;
+    private final DepartmentService departmentService;
 
-    public MainFrame(Stage stage) {
-        this.stage = stage;
-        // TODO [FA]: inject AuthService, HospitalFacade, and services; init Scene & buildPanels()
+    public MainFrame(AuthService auth, WorkerService workerService,
+        PatientService patientService, DoctorService doctorService,DepartmentService departmentService) {
+
+        this.auth = auth;
+        this.workerService = workerService;
+        this.patientService = patientService;
+        this.doctorService = doctorService;
+        this.departmentService = departmentService;
     }
 
-    private void buildPanels() {
-        // === [A] LOGIN, WORKERS, PATIENTS, DOCTORS_DEPTS ===
+    public void buildPanels(MainFrame mainFrame, BiConsumer<String, Pane> addPanel) {
 
-        // === [N] APPOINTMENTS, CHECKIN, QUEUE, CONSULTATION, DIRECTORY ===
+        addPanel.accept(MainFrame.LOGIN, new LoginPanel(mainFrame, auth));
 
-        // === [FE] PRESCRIPTION, PHARMACY, DASHBOARD, REPORTS ===
+        addPanel.accept(MainFrame.WORKERS, new WorkerPanel(mainFrame, workerService));
 
-        // === [FA] BILLING ===
-    }
+        addPanel.accept(MainFrame.PATIENTS, new PatientPanel(mainFrame, patientService));
 
-    public void registerPanel(String name, Pane panel) {
-        // TODO [FA]
-    }
-
-    public void showPanel(String name) {
-        // TODO [FA]
-    }
-
-    public void onLoginSuccess(Object worker) {
-        // TODO [FA]
-    }
-
-    public void logout() {
-        // TODO [FA]
+        addPanel.accept(MainFrame.DOCTORS_DEPTS,new DoctorDepartmentPanel(mainFrame, doctorService, departmentService));
     }
 }
