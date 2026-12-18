@@ -68,12 +68,21 @@ public final class Validator {
         if(phone == null||phone.trim().isEmpty()||!phone.matches("01[0-9]{9}")){
             throw new IllegalArgumentException("Invalid phone number!");
         }
+public class Validator{
+public static void validateMedicine(String name, double price, int qty, int reorder, LocalDate expiry)
+        throws ValidationException {
+    requireNotEmpty(name, "Medicine name");
+    validateNonNegative(price, "Price");
+    if (qty < 0) {
+        throw new ValidationException("Quantity cannot be negative");
     }
 
     public static void validateNonNegative(double v, String fieldName) throws ValidationException {
         if (Double.isNaN(v) || Double.isInfinite(v) || v < 0) {
             throw new ValidationException(fieldName, fieldName + " cannot be negative.");
         }
+    if (reorder < 0) {
+        throw new ValidationException("Reorder level cannot be negative");
     }
 
     public static void validateAmount(double amount, double balance) throws ValidationException {
@@ -85,12 +94,16 @@ public final class Validator {
             throw new ValidationException("Amount",
                     String.format("Payment amount (%.2f) exceeds remaining balance (%.2f).", amount, balance));
         }
+    if (expiry == null) {
+        throw new ValidationException("Expiry date is required");
     }
 
     public static void validateEmail(String email){
         if(email == null||email.trim().isEmpty()||!email.matches("[a-zA-Z0-9._]+@[a-zA-Z]+\\.[a-zA-Z]{2,}")){
             throw new IllegalArgumentException("Invalid email!");
         }
+    if (!expiry.isAfter(LocalDate.now())) {
+        throw new ValidationException("Expired medicine cannot be added: the expiry date must be after today");
     }
 
     public static void validatePerson(String name, int age, String gender, String phone, String email){
@@ -148,6 +161,7 @@ public final class Validator {
     public static void validateDepartmentName(String name, List<Department> all){
 
         requireNotEmpty(name, "Department name");
+}
 
         if(all == null){
             throw new IllegalArgumentException("Invalid department list!");
@@ -155,11 +169,29 @@ public final class Validator {
         if(!name.matches("[a-zA-Z ]+")){
             throw new IllegalArgumentException("Invalid department name!");
         }
+public static void validateDateRange(LocalDate from, LocalDate to) throws ValidationException {
+    if (from == null || to == null) {
+        throw new ValidationException("Both dates are required");
+    }
+    if (from.isAfter(to)) {
+        throw new ValidationException("The From date must not be after the To date");
+    }
+}
 
         for(Department d : all){
             if(d.getName().equalsIgnoreCase(name.trim())){
                 throw new IllegalArgumentException("Department already exists!");
             }
         }
+public static void validateDosage(String dosage, String frequency, int days, int quantity)
+        throws ValidationException {
+    requireNotEmpty(dosage, "Dosage");
+    requireNotEmpty(frequency, "Frequency");
+    if (days <= 0) {
+        throw new ValidationException("Duration must be at least 1 day");
     }
+    if (quantity <= 0) {
+        throw new ValidationException("Quantity must be greater than zero");
+    }
+}
 }
