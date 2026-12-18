@@ -14,7 +14,6 @@ import model.Medicine;
 import model.Patient;
 import model.Prescription;
 import model.PrescriptionItem;
-import model.PrescriptionStatus;
 import util.IdGenerator;
 
 
@@ -75,37 +74,17 @@ public class PrescriptionService {
         }
     }
 
+    // The prescription's own state decides if cancelling is allowed
     public void cancel(String id) throws HospitalException {
-        updateStatus(id, PrescriptionStatus.CANCELLED);    
-    }
-
-    // Changes a copy, so the stored prescription stays as it was if saving fails
-    public void updateStatus(String id, PrescriptionStatus s) throws HospitalException {
-        Prescription current = findById(id);
-        if (current == null) {
-            throw new RecordNotFoundException("Prescription", id);
-        }
-        Prescription copy = Prescription.fromCsv(current.toCsv());
-        copy.changeStatus(s);
+        Prescription copy = copyOf(id);
+        copy.cancel();
         prescriptionRepo.update(copy);
     }
-    
-    // Saves which items were given and the new status, on a copy (used by PharmacyService)
-    public void markDispensed(String id, List<String> medicineIds, PrescriptionStatus next)
-            throws HospitalException {
-        Prescription current = findById(id);
-        if (current == null) {
-            throw new RecordNotFoundException("Prescription", id);
-        }
-        Prescription copy = Prescription.fromCsv(current.toCsv());
-        for (PrescriptionItem item : copy.getItems()) {
-            if (medicineIds.contains(item.getMedicineId())) {
-                item.setDispensed(true);
-            }
-        }
-        if (copy.getStatus() != next) {    // a second partial dispense keeps its status
-            copy.changeStatus(next);
-        }
+
+    // Saves which items were given; the state moves on by itself (used by PharmacyService)
+    public void markDispensed(String id, List<String> medicineIds) throws HospitalException {
+        Prescription copy = copyOf(id);
+        copy.markItemsDispensed(medicineIds);
         prescriptionRepo.update(copy);
     }
 
@@ -140,8 +119,7 @@ public class PrescriptionService {
     public List<Prescription> getPending() {
         List<Prescription> result = new ArrayList<>();
         for (Prescription p : prescriptionRepo.findAll()) {
-            if (p.getStatus() == PrescriptionStatus.PENDING
-                    || p.getStatus() == PrescriptionStatus.PARTIALLY_DISPENSED) {
+            if (p.getStatus().isOpen()) {      // PENDING or PARTIALLY_DISPENSED
                 result.add(p);
             }
         }
@@ -149,6 +127,15 @@ public class PrescriptionService {
     }
 
     // Helpers
+    // Changes are made on a copy, so the stored prescription stays as it was if saving fails
+    private Prescription copyOf(String id) throws HospitalException {
+        Prescription current = findById(id);
+        if (current == null) {
+            throw new RecordNotFoundException("Prescription", id);
+        }
+        return Prescription.fromCsv(current.toCsv());
+    }
+
     private void checkItem(Patient patient, PrescriptionItem item) throws HospitalException {
         if (item == null) {
             throw new ValidationException("Prescription item is required");

@@ -11,7 +11,6 @@ import exception.ValidationException;
 import model.Medicine;
 import model.Prescription;
 import model.PrescriptionItem;
-import model.PrescriptionStatus;
 import util.Validator;
 
 // PharmacyService handles:
@@ -68,19 +67,17 @@ public class PharmacyService {
             checkStock(item);    // check everything before changing anything
             toGive.add(item);
         }
-        give(p, toGive, PrescriptionStatus.DISPENSED);
+        give(p, toGive);
     }
 
     // Gives only the items that are available now
     public void dispensePartial(String prescriptionId, String pharmacistId) throws HospitalException {
         Prescription p = requireOpen(prescriptionId, pharmacistId);
         List<PrescriptionItem> toGive = new ArrayList<>();
-        int remaining = 0;
         for (PrescriptionItem item : p.getItems()) {
             if (item.isDispensed()) {
                 continue;
             }
-            remaining++;
             if (inventoryService.checkAvailability(item.getMedicineId(), item.getQuantity())) {
                 toGive.add(item);
             }
@@ -88,10 +85,7 @@ public class PharmacyService {
         if (toGive.isEmpty()) {
             throw new InvalidOperationException("dispense", "None of the items are available");
         }
-        PrescriptionStatus next = (toGive.size() == remaining)
-                ? PrescriptionStatus.DISPENSED
-                : PrescriptionStatus.PARTIALLY_DISPENSED;
-        give(p, toGive, next);
+        give(p, toGive);    // the prescription itself becomes DISPENSED or PARTIALLY_DISPENSED
     }
 
     public List<Prescription> getPendingPrescriptions() {
@@ -108,10 +102,9 @@ public class PharmacyService {
         if (p == null) {
             throw new RecordNotFoundException("Prescription", id);
         }
-        if (p.getStatus() == PrescriptionStatus.DISPENSED
-                || p.getStatus() == PrescriptionStatus.CANCELLED) {
+        if (!p.getStatus().isOpen()) {    // already dispensed or cancelled
             throw new InvalidOperationException("dispense",
-                    "This prescription is already " + p.getStatus().name().toLowerCase());
+                    "This prescription is already " + p.getStatus().getLabel());
         }
         return p;
     }
@@ -128,7 +121,7 @@ public class PharmacyService {
     }
 
     // Stock, then status, then bill. If a step fails, the earlier ones are undone.
-    private void give(Prescription original, List<PrescriptionItem> toGive, PrescriptionStatus next)
+    private void give(Prescription original, List<PrescriptionItem> toGive)
             throws HospitalException {
         Prescription newlyGiven = billingCopy(original, toGive);
         List<PrescriptionItem> reduced = new ArrayList<>();
@@ -140,7 +133,7 @@ public class PharmacyService {
                 reduced.add(item);
                 ids.add(item.getMedicineId());
             }
-            prescriptionService.markDispensed(original.getId(), ids, next);
+            prescriptionService.markDispensed(original.getId(), ids);
             statusSaved = true;
             billingService.addPrescriptionItems(original.getConsultationId(), newlyGiven);
         } catch (HospitalException | RuntimeException e) {
