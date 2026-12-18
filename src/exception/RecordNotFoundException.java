@@ -1,11 +1,12 @@
 package exception;
 
 public class RecordNotFoundException extends HospitalException {
-    private final String entityName;
-    private final String id;
+
+    private String entityName;
+    private String id;
 
     public RecordNotFoundException(String entityName, String id) {
-        super(entityName + " " + id + " not found.");
+        super(entityName + " " + id + " was not found");
         this.entityName = entityName;
         this.id = id;
     }
@@ -13,6 +14,7 @@ public class RecordNotFoundException extends HospitalException {
     public String getEntityName() {
         return entityName;
     }
+
     public String getId() {
         return id;
     }
