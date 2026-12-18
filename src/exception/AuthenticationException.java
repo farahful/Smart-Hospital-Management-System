@@ -1,7 +1,15 @@
 package exception;
 
 public class AuthenticationException extends HospitalException {
-    public AuthenticationException(String message) {
-        super(message);
+
+    private String reason;
+
+    public AuthenticationException(String reason) {
+        super(reason);
+        this.reason = reason;
+    }
+
+    public String getReason() {
+        return reason;
     }
 }

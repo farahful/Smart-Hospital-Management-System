@@ -1,73 +1,149 @@
 package gui.people;
 
-import exception.HospitalException;
-import gui.core.MainFrame;
-import gui.core.Theme;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import gui.core.*;
 import model.staff.Worker;
 import service.people.AuthService;
 import util.Validator;
 
-// Temporary minimal LoginPanel until [A] pushes gui/people panels
-public class LoginPanel extends StackPane {
-    private final MainFrame frame;
-    private final AuthService auth;
-    private final TextField usernameField = new TextField("admin");
-    private final PasswordField passwordField = new PasswordField();
-    private final Label errorLabel = new Label();
+import exception.AuthenticationException;
+import javafx.application.Platform;
+import javafx.geometry.*;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+public class LoginPanel extends BorderPane{
+    
+    private MainFrame mainFrame;
+    private AuthService auth;
+    private TextField usernameField;
+    private PasswordField passwordField;
 
-    public LoginPanel(MainFrame frame, AuthService auth) {
-        this.frame = frame;
+    public LoginPanel(MainFrame mainFrame, AuthService auth) {
+        this.mainFrame = mainFrame;
         this.auth = auth;
-        passwordField.setText("admin123");
+
         initUI();
     }
 
     private void initUI() {
+
+        setStyle("-fx-background-color: #F8F6FC;");
+
+        Label icon = new Label("+");
+        icon.setStyle(
+            "-fx-background-color: #7C3AED;" +
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 30px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-padding: 8 18 8 18;" +
+            "-fx-background-radius: 12;"
+        );
+
         Label title = new Label("Smart Hospital");
-        title.getStyleClass().add("page-title");
+        title.setFont(Theme.TITLE_FONT);
+        title.setTextFill(Theme.PRIMARY);
 
-        Label sub = new Label("Default admin login: admin / admin123");
-        sub.getStyleClass().add("muted-text");
+        Label subtitle = new Label("MANAGEMENT SYSTEM");
+        subtitle.setStyle(
+            "-fx-text-fill: #7C3AED;" +
+            "-fx-font-size: 11px;" +
+            "-fx-font-weight: bold;"
+        );
 
-        usernameField.setPromptText("Username");
-        passwordField.setPromptText("Password");
+        Label welcome = new Label("Welcome Back");
+        welcome.setStyle(
+            "-fx-font-size: 22px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-text-fill: #1F1633;"
+        );
+
+        Label description = new Label("Sign in to continue to your account");
+        description.setFont(Theme.BODY_FONT);
+        description.setTextFill(Theme.TEXT);
+
+        Label usernameLabel = new Label("Username");
+        usernameLabel.setFont(Theme.LABEL_FONT);
+
+        usernameField = new TextField();
+        usernameField.setPromptText("Enter your username");
+        usernameField.setPrefHeight(42);
         Theme.styleField(usernameField);
+
+        Label passwordLabel = new Label("Password");
+        passwordLabel.setFont(Theme.LABEL_FONT);
+
+        passwordField = new PasswordField();
+        passwordField.setPromptText("Enter your password");
+        passwordField.setPrefHeight(42);
         Theme.styleField(passwordField);
 
-        errorLabel.setTextFill(Theme.DANGER);
-
-        Button loginButton = new Button("Sign In");
+        Button loginButton = new Button("Login");
         loginButton.setMaxWidth(Double.MAX_VALUE);
+        loginButton.setPrefHeight(42);
         Theme.styleButton(loginButton);
-        loginButton.setOnAction(e -> onLogin());
-        passwordField.setOnAction(e -> onLogin());
+        loginButton.setOnAction(e -> login());
 
-        VBox card = new VBox(12, title, sub, new Label("Username"), usernameField,
-                new Label("Password"), passwordField, errorLabel, loginButton);
-        card.setMaxWidth(400);
-        card.setPadding(new Insets(32));
-        card.getStyleClass().add("card");
+        Button exitButton = new Button("Exit");
+        exitButton.setMaxWidth(Double.MAX_VALUE);
+        exitButton.setPrefHeight(38);
+        Theme.styleDangerButton(exitButton);
+        exitButton.setOnAction(e -> Platform.exit());
 
-        setAlignment(Pos.CENTER);
-        getChildren().add(card);
+        Label footer = new Label("Smart Hospital Management System");
+        footer.setStyle("-fx-text-fill: #77718A; -fx-font-size: 11px;");
+
+        VBox form = new VBox(10,
+            usernameLabel, usernameField,
+            passwordLabel, passwordField,
+            loginButton, exitButton
+        );
+
+        VBox card = new VBox(16,
+            icon,
+            title,
+            subtitle,
+            welcome,
+            description,
+            form,
+            footer
+        );
+
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setPadding(new Insets(35));
+        card.setMaxWidth(420);
+        card.setStyle(
+            "-fx-background-color: white;" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-color: #E8E1F2;" +
+            "-fx-border-radius: 18;"
+        );
+
+        setCenter(card);
+        setPadding(new Insets(30));
+
+        usernameField.setOnAction(e -> passwordField.requestFocus());
+        passwordField.setOnAction(e -> login());
     }
+    
+    private void login() {
 
-    private void onLogin() {
-        errorLabel.setText("");
+        String username = usernameField.getText();
+        String password = passwordField.getText();
+
         try {
-            Validator.validateCredentials(usernameField.getText(), passwordField.getText());
-            Worker w = auth.login(usernameField.getText().trim(), passwordField.getText());
-            frame.onLoginSuccess(w);
-        } catch (HospitalException | RuntimeException e) {
-            errorLabel.setText(e.getMessage());
+            Worker worker = auth.login(username, password);
+
+            mainFrame.onLoginSuccess(worker);
+
+        } 
+        catch (AuthenticationException e) {
+            Theme.showError(
+                getScene() != null ? getScene().getWindow() : null,
+                e.getMessage()
+            );
+
+            passwordField.clear();
+            passwordField.requestFocus();
         }
     }
 }
