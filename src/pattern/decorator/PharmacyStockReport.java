@@ -1,11 +1,12 @@
-package service;
+package pattern.decorator;
+
+import exception.ValidationException;
+import model.pharmacy.Medicine;
+import service.pharmacy.InventoryService;
+import util.Validator;
 
 import java.util.List;
 import java.time.LocalDate;
-import exception.ValidationException;
-import pattern.decorator.IReport;
-import util.Validator;
-import model.Medicine;
 
 public class PharmacyStockReport implements IReport {
 

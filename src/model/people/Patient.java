@@ -1,4 +1,8 @@
 package model.people;
+
+import exception.ValidationException;
+import util.Validator;
+
 import java.time.*;
 import java.util.*;
 
@@ -12,7 +16,7 @@ public class Patient extends Person {
     private LocalDate registrationDate; 
 
     public Patient(String id,String fullName,int age,String gender,String phone,String email,
-         String bloodType,String emergencyContact,String insuranceNo,LocalDate registrationDate){
+         String bloodType,String emergencyContact,String insuranceNo,LocalDate registrationDate) throws ValidationException {
             super(id,fullName,age,gender,phone,email);
             setBloodType(bloodType);
             setEmergencyContact(emergencyContact);
@@ -56,7 +60,7 @@ public class Patient extends Person {
     public void setInsuranceNo(String insuranceNo){
         this.insuranceNo = insuranceNo == null ? "" : insuranceNo.trim();
     }
-    public void setRegistrationDate(LocalDate registrationDate){
+    public void setRegistrationDate(LocalDate registrationDate) throws ValidationException {
         if(registrationDate == null || registrationDate.isAfter(LocalDate.now())){
             throw new ValidationException("Invalid registration date!");
         }

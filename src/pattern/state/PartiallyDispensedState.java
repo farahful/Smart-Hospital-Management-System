@@ -1,4 +1,7 @@
+package pattern.state;
+
 import exception.InvalidOperationException;
+import model.pharmacy.Prescription;
 
 /** Part of the medicine was given (and billed). It can only be completed, not cancelled. */
 final class PartiallyDispensedState extends AbstractPrescriptionState {

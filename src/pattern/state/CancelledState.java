@@ -1,3 +1,6 @@
+package pattern.state;
+
+
 /** Cancelled before anything was given. Final: it refuses every request. */
 final class CancelledState extends AbstractPrescriptionState {
 

@@ -1,4 +1,7 @@
+package pattern.state;
+
 import exception.InvalidOperationException;
+import model.pharmacy.Prescription;
 
 // Default to false or prescription can be given 
 abstract class AbstractPrescriptionState implements PrescriptionState {

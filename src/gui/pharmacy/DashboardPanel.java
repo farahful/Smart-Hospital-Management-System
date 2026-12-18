@@ -1,8 +1,16 @@
-package gui;
+package gui.pharmacy;
+
+import gui.core.MainFrame;
+import gui.core.Refreshable;
+import gui.core.Theme;
+import model.clinic.Appointment;
+import model.people.Patient;
+import model.staff.Doctor;
+import service.people.AuthService;
+import service.pharmacy.DashboardService;
 
 import java.util.Map;
 import java.util.function.Function;
-
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -20,9 +28,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
-import model.Appointment;
-import service.AuthService;
-import service.DashboardService;
 
 public class DashboardPanel extends VBox implements Refreshable {
 

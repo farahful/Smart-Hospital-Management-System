@@ -1,4 +1,18 @@
-package gui;
+package gui.pharmacy;
+
+import exception.HospitalException;
+import gui.core.MainFrame;
+import gui.core.Refreshable;
+import gui.core.Theme;
+import model.people.Patient;
+import model.pharmacy.Medicine;
+import model.pharmacy.Prescription;
+import model.pharmacy.PrescriptionItem;
+import model.staff.Doctor;
+import service.people.AuthService;
+import service.pharmacy.InventoryService;
+import service.pharmacy.PharmacyService;
+import util.Validator;
 
 import java.util.List;
 import java.util.function.Function;
@@ -7,11 +21,6 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-
-import exception.HospitalException;
-import model.*;
-import service.*;
-import util.Validator;
 
 public class PharmacyPanel extends BorderPane implements Refreshable {
 
@@ -56,7 +65,7 @@ public class PharmacyPanel extends BorderPane implements Refreshable {
         prescriptionTable.getColumns().add(column("Doctor", Prescription::getDoctorId));
         prescriptionTable.getColumns().add(column("Date", p -> p.getDate().toString()));
         prescriptionTable.getColumns().add(column("Items", p -> String.valueOf(p.getItems().size())));
-        prescriptionTable.getColumns().add(column("Status", p -> p.getStatus().name()));
+        prescriptionTable.getColumns().add(column("Status", p -> p.getStatus().getName()));
         prescriptionTable.setPlaceholder(new Label("No pending prescriptions"));
         prescriptionTable.getSelectionModel().selectedItemProperty()
                 .addListener((o, a, p) -> onPrescriptionSelected());

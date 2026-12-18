@@ -1,10 +1,4 @@
-package service;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+package service.pharmacy;
 
 import exception.HospitalException;
 import exception.ValidationException;
@@ -12,6 +6,13 @@ import io.FileHandler;
 import pattern.decorator.IReport;
 import pattern.decorator.TitledReportDecorator;
 import pattern.decorator.TotalsReportDecorator;
+import service.people.AuthService;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ReportService {
 

@@ -1,19 +1,30 @@
+package gui.clinic;
 
-package com.mycompany.hospitalsystem;
+import exception.HospitalException;
+import exception.ValidationException;
+import gui.core.MainFrame;
+import gui.core.Refreshable;
+import gui.core.Theme;
+import model.clinic.Priority;
+import model.clinic.QueueTicket;
+import model.people.Patient;
+import model.staff.Doctor;
+import model.staff.Role;
+import model.staff.Worker;
+import pattern.observer.IQueueObserver;
+import service.clinic.QueueManager;
+import service.people.AuthService;
+import service.people.DoctorService;
+import util.Validator;
 
 import java.util.*;
 import java.util.function.Function;
-import exception.*;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import model.*;
-import pattern.observer.*;
-import service.*;
-import util.Validator;
 
 public class QueueDisplayPanel extends BorderPane implements Refreshable, IQueueObserver {
     private final QueueManager queueManager;

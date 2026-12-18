@@ -1,11 +1,13 @@
-package service;
+package service.clinic;
 
+import exception.HospitalException;
+import model.clinic.Appointment;
+import model.clinic.Consultation;
+import model.people.Patient;
+import service.people.PatientService;
 
 import java.util.ArrayList;
 import java.util.List;
-import model.Appointment;
-import model.Consultation;
-import model.Patient;
 
 public class PatientDirectory {
 
@@ -13,7 +15,7 @@ public class PatientDirectory {
     private final AppointmentService appointmentService;
     private final ConsultationService consultationService;
 
-    public PatientDirectory(PatientService patientService, AppointmentService appointmentService, ConsultationService consultationService) {
+    public PatientDirectory(PatientService patientService, AppointmentService appointmentService, ConsultationService consultationService) throws HospitalException {
         if (patientService == null || consultationService == null || appointmentService == null) {
             throw new IllegalArgumentException("Check In Service dependencies must not be null");
         }

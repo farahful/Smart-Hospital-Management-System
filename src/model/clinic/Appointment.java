@@ -1,12 +1,13 @@
-package model;
+package model.clinic;
 
 import exception.InvalidOperationException;
 import exception.ValidationException;
+import model.Identifiable;
 import util.Validator;
-
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+
 public class Appointment implements Identifiable {
 
     private String id;
@@ -52,12 +53,12 @@ public class Appointment implements Identifiable {
     }
 
    public Appointment(String id, String patientId, String doctorId, LocalDate date,
-        LocalTime time, String reason, String createdBy) {
+        LocalTime time, String reason, String createdBy) throws ValidationException {
     this(id, patientId, doctorId, date, time, reason, createdBy, true);
 }
 
 private Appointment(String id, String patientId, String doctorId, LocalDate date,
-        LocalTime time, String reason, String createdBy, boolean checkDate) {
+        LocalTime time, String reason, String createdBy, boolean checkDate) throws ValidationException {
     if (id == null || !id.matches("APT-\\d{3,}")) {
         throw new IllegalArgumentException("Invalid appointment id (expected APT-001): " + id);
     }
@@ -90,7 +91,7 @@ private Appointment(String id, String patientId, String doctorId, LocalDate date
     return id != null && id.matches(prefix + "-\\d{3,}");
 }
 
-    public void changeStatus(AppointmentStatus next) {
+    public void changeStatus(AppointmentStatus next) throws InvalidOperationException {
         if (!status.canTransitionTo(next)) {
             throw new InvalidOperationException("changeStatus",
         "Invalid appointment status change: " + status + " -> " + next);
@@ -99,7 +100,7 @@ private Appointment(String id, String patientId, String doctorId, LocalDate date
 
     }
 
-    public void reschedule(LocalDate date, LocalTime time) {
+    public void reschedule(LocalDate date, LocalTime time) throws InvalidOperationException, ValidationException {
         if (status != AppointmentStatus.CONFIRMED && status != AppointmentStatus.SCHEDULED) {
             throw new InvalidOperationException("reschedule","Cannot reschedule an appointment that is " + status);
 
@@ -116,17 +117,19 @@ private Appointment(String id, String patientId, String doctorId, LocalDate date
     }
 
  public static Appointment fromCsv(String line) {
-    String[] p = line.split(",");
-    //split(",") cuts the text at every comma and 
-    //gives you an array of pieces.
-    if (p.length != 8) {
-        throw new ValidationException("Bad appointment line: " + line);
+    try {
+        String[] p = line.split(",");
+        if (p.length != 8) {
+            throw new IllegalArgumentException("Bad appointment line: " + line);
+        }
+        Appointment a = new Appointment(p[0],p[1], p[2],
+                LocalDate.parse(p[3]), LocalTime.parse(p[4]), p[5], p[7],false);
+
+        a.status = AppointmentStatus.valueOf(p[6]);
+        return a;
+    } catch (Exception e) {
+        throw new IllegalArgumentException("Bad appointment line: " + e.getMessage(), e);
     }
-    Appointment a = new Appointment(p[0],p[1], p[2],
-            LocalDate.parse(p[3]), LocalTime.parse(p[4]), p[5], p[7],false);
-                                     
-    a.status = AppointmentStatus.valueOf(p[6]);
-    return a;
 }
 
     public boolean overlaps(Appointment other) {

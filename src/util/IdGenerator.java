@@ -1,10 +1,11 @@
 package util;
+
 import java.util.*;
 
-public class idGenerator {
+public class IdGenerator {
     private Map<String,Integer> counters;
 
-    public idGenerator(Map<String,Integer>startValue){
+    public IdGenerator(Map<String,Integer>startValue){
         counters = new HashMap<>(startValue);
     }
 

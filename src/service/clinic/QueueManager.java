@@ -1,16 +1,16 @@
-package service;
+package service.clinic;
 
 import exception.HospitalException;
 import exception.InvalidOperationException;
 import exception.RecordNotFoundException;
 import io.Repository;
-import java.util.HashMap;
-import java.util.PriorityQueue;
-import model.Priority;
-import model.QueueTicket;
-import model.TicketStatus;
+import model.clinic.Priority;
+import model.clinic.QueueTicket;
+import model.clinic.TicketStatus;
 import pattern.observer.IQueueObserver;
 
+import java.util.HashMap;
+import java.util.PriorityQueue;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
@@ -59,14 +59,14 @@ public class QueueManager {
         syncQueue(t);
         notifyObservers(t.getDoctorId());
     }
-    public void cancel(String ticketNo){
+    public void cancel(String ticketNo) throws HospitalException {
         QueueTicket t = getTicket(ticketNo);
         t.changeStatus(TicketStatus.LEFT); 
         ticketRepo.update(t);
          syncQueue(t);
         notifyObservers(t.getDoctorId());
     }
-    public QueueTicket callNext(String doctorId){
+    public QueueTicket callNext(String doctorId) throws HospitalException {
         List<QueueTicket> waiting = getWaiting(doctorId);   
         if (waiting.isEmpty()) {
             throw new InvalidOperationException("Call next patient", "Queue is empty");
@@ -78,7 +78,7 @@ public class QueueManager {
         notifyObservers(doctorId);
         return t;
     }
-    public void markStatus(String ticketNo,TicketStatus s){
+    public void markStatus(String ticketNo,TicketStatus s) throws HospitalException {
         QueueTicket t=getTicket(ticketNo);
         t.changeStatus(s);
         ticketRepo.update(t);
@@ -128,7 +128,7 @@ public class QueueManager {
         if (t == null) throw new RecordNotFoundException("Ticket", ticketNo);
         return t;
     }
-      public void setPriority(String ticketNo, Priority p) {
+      public void setPriority(String ticketNo, Priority p) throws HospitalException {
         QueueTicket t = getTicket(ticketNo);
         t.setPriority(p);                      
         ticketRepo.update(t);

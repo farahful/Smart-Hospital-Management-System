@@ -1,12 +1,16 @@
-package service;
+package pattern.decorator;
+
+import exception.ValidationException;
+import model.clinic.Appointment;
+import model.clinic.AppointmentStatus;
+import model.people.Patient;
+import service.clinic.AppointmentService;
+import service.people.PatientService;
+import util.Validator;
 
 import java.util.EnumMap;
 import java.util.Map;
 import java.time.LocalDate;
-import exception.ValidationException;
-import pattern.decorator.IReport;
-import util.Validator;
-import model.*;
 
 public class DailyPatientReport implements IReport {
 

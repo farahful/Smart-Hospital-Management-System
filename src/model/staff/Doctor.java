@@ -1,4 +1,10 @@
 package model.staff;
+
+import exception.ValidationException;
+import model.clinic.Consultation;
+import model.people.Department;
+import util.Validator;
+
 import java.time.*;
 import java.util.*;
 
@@ -15,7 +21,7 @@ public class Doctor extends Worker{
     public Doctor(String id,String fullName,int age,String gender,
         String phone,String email,String username,String password,double salary,LocalDate hireDate, 
         String specialization, String departmentId, double consultationFee, Set<DayOfWeek> days, 
-        LocalTime workStart, LocalTime workEnd, int maxPatientsPerDay){
+        LocalTime workStart, LocalTime workEnd, int maxPatientsPerDay) throws ValidationException {
             super(id,fullName,age,gender,phone,email,username,password,salary,hireDate); 
             setSpecialization(specialization);
             setDepartmentId(departmentId);
@@ -56,7 +62,7 @@ public class Doctor extends Worker{
         Validator.requireNotEmpty(departmentId,"Department ID");
         this.departmentId = departmentId.trim();
     }
-    public void setConsultationFee(double fee){
+    public void setConsultationFee(double fee) throws ValidationException {
         Validator.validateNonNegative(fee,"Consultation fee");
         this.consultationFee = fee;
     }

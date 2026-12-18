@@ -1,24 +1,30 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.hospitalsystem;
+package gui.clinic;
 
+import exception.HospitalException;
+import exception.ValidationException;
+import gui.core.MainFrame;
+import gui.core.Refreshable;
+import gui.core.Theme;
+import model.clinic.Appointment;
+import model.clinic.Priority;
+import model.clinic.QueueTicket;
+import model.people.Patient;
+import model.staff.Doctor;
+import service.clinic.AppointmentService;
+import service.clinic.CheckInService;
+import service.people.DoctorService;
+import service.people.PatientService;
+import util.Validator;
 
 import java.time.*;
 import java.util.*;
 import java.util.function.Function;
-import exception.*;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import model.*;
-import model.Priority;
-import service.*;
-import util.Validator;
 
 public class CheckInPanel extends BorderPane implements Refreshable {
     private final CheckInService cs;

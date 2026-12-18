@@ -1,16 +1,22 @@
-package service;
+package service.people;
+
+import exception.HospitalException;
+import exception.ValidationException;
+import io.Repository;
+import model.staff.Administrator;
+import model.staff.Role;
+import model.staff.Worker;
+import pattern.factory.WorkerFactory;
 
 import java.util.*;
-import model.staff.*;
-import pattern.factory.WorkerFactory;
-import exception.*;
+
 public class WorkerService {
 
     private Repository<Worker> workerRepo;
     private WorkerFactory factory;
     private AuthService authService;
 
-    public WorkerService(Repository<Worker> repo, WorkerFactory factory)throws ValidationException {
+    public WorkerService(Repository<Worker> repo, WorkerFactory factory) throws HospitalException {
        
         this.workerRepo = repo;
         this.factory = factory;
@@ -38,7 +44,7 @@ public class WorkerService {
         this.authService = authService;
     }
 
-    public Worker addWorker(Role role, Map<String,String> data)throws ValidationException{
+    public Worker addWorker(Role role, Map<String,String> data) throws HospitalException {
         String username = data.get("username");
 
         if(findByUsername(username) != null){
@@ -52,7 +58,7 @@ public class WorkerService {
         return worker;
     }
     
-    public void updateWorker(Worker w)throws ValidationException {
+    public void updateWorker(Worker w) throws HospitalException {
 
         if(w == null){
             throw new ValidationException("Worker is required");
@@ -73,7 +79,7 @@ public class WorkerService {
         workerRepo.update(w);
     }
 
-    public void deleteWorker(String id)throws ValidationException {
+    public void deleteWorker(String id) throws HospitalException {
 
         Worker worker = findById(id);
 

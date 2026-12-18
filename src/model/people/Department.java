@@ -1,8 +1,11 @@
-package model;
+package model.people;
+
+import exception.ValidationException;
+import model.Identifiable;
+import util.Validator;
 
 import java.util.Objects;
-import exception.ValidationException;
-import util.Validator;
+
 public class Department implements Identifiable {
 
     private String id;  
@@ -11,7 +14,8 @@ public class Department implements Identifiable {
     private String headDoctorId;  
 
     public Department(String id, String name, String location, String headDoctorId){
-        
+        Validator.requireNotEmpty(id, "Department ID");
+        this.id = id.trim();
         setName(name);
         setLocation(location);
         setHeadDoctorId(headDoctorId);
@@ -39,9 +43,12 @@ public class Department implements Identifiable {
         this.location = location;
     }
     public void setHeadDoctorId(String id){
-        Validator.requireNotEmpty(id,"Head doctor id");
-
-        this.headDoctorId = id;
+        if (id == null || id.trim().isEmpty()) {
+            this.headDoctorId = "";
+            return;
+        }
+        Validator.requireNotEmpty(id, "Head doctor id");
+        this.headDoctorId = id.trim();
     }
 
     public boolean equals(Object o){
@@ -67,19 +74,22 @@ public class Department implements Identifiable {
         return id + "," + name + "," + location + "," +(headDoctorId == null ? "" : headDoctorId);
     }  
 
-    public static Department fromCsv(String line)throws ValidationException{
-        
-        if(line == null || line.trim().isEmpty()){
-            throw new ValidationException("Invalid department data");
+    public static Department fromCsv(String line) {
+        try {
+            if (line == null || line.trim().isEmpty()) {
+                throw new ValidationException("Invalid department data");
+            }
+
+            String[] parts = line.split(",", -1);
+
+            if (parts.length != 4) {
+                throw new ValidationException("Invalid department data");
+            }
+
+            return new Department(parts[0], parts[1], parts[2], parts[3].isEmpty() ? null : parts[3]);
+        } catch (ValidationException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
         }
-
-        String[] parts = line.split(",", -1);
-
-        if(parts.length != 4){
-            throw new ValidationException("Invalid department data");
-        }
-
-        return new Department(parts[0],parts[1],parts[2],parts[3].isEmpty() ? null : parts[3]);        
     }
 
     public String toString(){

@@ -1,14 +1,19 @@
-package model;
+package model.pharmacy;
+
+import exception.HospitalException;
+import exception.InvalidOperationException;
+import exception.ValidationException;
+import model.clinic.Consultation;
+import model.Identifiable;
+import model.people.Patient;
+import model.staff.Doctor;
+import pattern.state.PrescriptionState;
+import util.Validator;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
-import exception.HospitalException;
-import exception.InvalidOperationException;
-import exception.ValidationException;
-import util.Validator;
 
 // el rosheta kolaha
 // Context of the State pattern: it holds its current PrescriptionState and passes
@@ -130,7 +135,7 @@ public class Prescription implements Identifiable {
     }
 
     // Called by the state objects (same package) to move the prescription on
-    void setState(PrescriptionState next) {
+    public void setState(PrescriptionState next) {
         this.state = next;
     }
 

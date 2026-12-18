@@ -1,15 +1,28 @@
-package service;
+package service.clinic;
 
+import exception.HospitalException;
 import exception.InvalidOperationException;
 import exception.RecordNotFoundException;
-import java.time.LocalTime;
-import model.Appointment;
-import model.AppointmentStatus;
-import model.Doctor;
-import model.Priority;
-import model.QueueTicket;
+import exception.SchedulingConflictException;
+import exception.ValidationException;
+import io.Repository;
+import model.clinic.Appointment;
+import model.clinic.AppointmentStatus;
+import model.people.Patient;
+import model.staff.Doctor;
+import service.people.DoctorService;
+import service.people.PatientService;
 import util.IdGenerator;
+import util.Validator;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class AppointmentService {
 
@@ -52,7 +65,7 @@ public class AppointmentService {
         }
         Validator.validateAppointmentDate(d, t);
         if (reason == null || reason.isBlank()) {
-            throw new ValidationExceptionException("Invalid reason: must not be empty");
+            throw new ValidationException("Invalid reason: must not be empty");
         }
 
         List<Appointment> dayList = new ArrayList<>();
@@ -114,7 +127,7 @@ public class AppointmentService {
         appointmentRepo.update(apt);
     }
 
-    public void cancel(String id) {
+    public void cancel(String id) throws HospitalException {
         Appointment apt = appointmentRepo.findById(id);
         if (apt == null) {
             throw new RecordNotFoundException("Appointment", id);
@@ -124,7 +137,7 @@ public class AppointmentService {
         appointmentRepo.update(apt);
     }
 
-    public void changeStatus(String id, AppointmentStatus next) {
+    public void changeStatus(String id, AppointmentStatus next) throws HospitalException {
         Appointment apt = appointmentRepo.findById(id);
         if (apt == null) {
             throw new RecordNotFoundException("Appointment", id);
@@ -133,7 +146,7 @@ public class AppointmentService {
         appointmentRepo.update(apt);
     }
 
-    public void markNoShow(String id) {
+    public void markNoShow(String id) throws HospitalException {
         Appointment apt = appointmentRepo.findById(id);
         if (apt == null) {
             throw new RecordNotFoundException("Appointment", id);

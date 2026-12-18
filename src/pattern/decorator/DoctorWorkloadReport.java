@@ -1,11 +1,14 @@
-package service;
+package pattern.decorator;
+
+import exception.ValidationException;
+import model.clinic.Consultation;
+import model.staff.Doctor;
+import service.clinic.ConsultationService;
+import service.people.DoctorService;
+import util.Validator;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import exception.ValidationException;
-import pattern.decorator.IReport;
-import util.Validator;
-import model.*;
 
 public class DoctorWorkloadReport implements IReport {
 

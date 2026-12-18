@@ -1,6 +1,7 @@
+package model.pharmacy;
+
 import exception.ValidationException;
 import util.Validator;
-
 
  // CSV text of one item (parts separated with '|'; Prescription separates items with ';'):
  // medicineId|name|unitPrice|dosage|frequency|days|qty|dispensed              (no instructions)

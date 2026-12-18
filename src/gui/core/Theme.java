@@ -1,11 +1,11 @@
 package gui.core;
 
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
@@ -59,7 +59,7 @@ public final class Theme {
         t.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         t.getStyleClass().add("data-table");
     }
-    public static void styleField(Control c) {
+    public static void styleField(Node c) {
         c.getStyleClass().add("input-field");
     }
     public static HBox createHeader(String title) {

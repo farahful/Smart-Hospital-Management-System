@@ -1,4 +1,7 @@
+package pattern.state;
+
 import exception.InvalidOperationException;
+import model.pharmacy.Prescription;
 
 /** Written by the doctor, nothing given to the patient yet. Everything is still allowed. */
 final class PendingState extends AbstractPrescriptionState {

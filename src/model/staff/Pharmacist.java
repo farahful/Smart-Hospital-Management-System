@@ -1,8 +1,9 @@
-import java.time.LocalDate;
-import java.time.LocalDate;
+package model.staff;
 
 import exception.ValidationException;
 import util.Validator;
+
+import java.time.LocalDate;
 
 // Class for the pharmacist
 public class Pharmacist extends Worker {
@@ -45,4 +46,3 @@ public class Pharmacist extends Worker {
     }
     
 }
-

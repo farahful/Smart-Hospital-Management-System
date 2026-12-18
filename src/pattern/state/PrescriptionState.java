@@ -1,5 +1,8 @@
+package pattern.state;
+
 import exception.InvalidOperationException;
 import exception.ValidationException;
+import model.pharmacy.Prescription;
 
 public interface PrescriptionState {
 

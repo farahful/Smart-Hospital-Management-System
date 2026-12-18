@@ -1,8 +1,4 @@
-package service;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+package service.pharmacy;
 
 import exception.HospitalException;
 import exception.InvalidOperationException;
@@ -10,12 +6,16 @@ import exception.OutOfStockException;
 import exception.RecordNotFoundException;
 import exception.ValidationException;
 import io.Repository;
-import model.Medicine;
-import model.Patient;
-import model.Prescription;
-import model.PrescriptionItem;
+import model.people.Patient;
+import model.pharmacy.Medicine;
+import model.pharmacy.Prescription;
+import model.pharmacy.PrescriptionItem;
+import service.people.PatientService;
 import util.IdGenerator;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 // checks the prescription rules (such as allergies, expiry and one per consultation) and manages creating, updating, cancelling and finding prescriptions.
 public class PrescriptionService {

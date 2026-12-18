@@ -1,19 +1,26 @@
-package service;
+package service.people;
+
+import exception.DuplicateRecordException;
+import exception.HospitalException;
+import exception.InvalidOperationException;
+import exception.RecordNotFoundException;
+import exception.ValidationException;
+import io.Repository;
+import model.people.Patient;
+import service.clinic.AppointmentService;
+import util.IdGenerator;
 
 import java.util.*;
-import model.Patient;
-import util.IdGenerator;
-import exception.*;
 
 public class PatientService {
 
     private Repository<Patient> patientRepo;
-    private idGenerator idGenerator;
+    private IdGenerator IdGenerator;
     private AppointmentService appointmentService;  
 
     public PatientService(Repository<Patient> repo, IdGenerator gen){
         this.patientRepo = repo;
-        this.idGenerator = gen;
+        this.IdGenerator = gen;
         this.appointmentService = null;
     }
     
@@ -21,7 +28,7 @@ public class PatientService {
         this.appointmentService = as;
     }
     
-    public Patient registerPatient(Patient p)throws ValidationException, DuplicateRecordException{
+    public Patient registerPatient(Patient p) throws HospitalException {
 
         if(p == null){
             throw new ValidationException("Patient cannot be null");
@@ -40,7 +47,7 @@ public class PatientService {
         return p;        
     }
     
-    public void updatePatient(Patient p)throws ValidationException, DuplicateRecordException{
+    public void updatePatient(Patient p) throws HospitalException {
 
         if(p == null){
             throw new ValidationException("Patient cannot be null");
@@ -55,7 +62,7 @@ public class PatientService {
         patientRepo.update(p);
     }    
     
-    public void deletePatient(String id)throws InvalidOperationException, RecordNotFoundException{
+    public void deletePatient(String id) throws HospitalException {
 
         Patient patient = findById(id);
 
@@ -99,6 +106,6 @@ public class PatientService {
     }  
     
     public String nextId(){
-    return idGenerator.nextId("PAT");
+    return IdGenerator.nextId("PAT");
     }
 }

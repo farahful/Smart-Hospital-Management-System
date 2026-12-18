@@ -1,5 +1,4 @@
-import java.util.ArrayList;
-import java.util.List;
+package service.pharmacy;
 
 import exception.DuplicateRecordException;
 import exception.HospitalException;
@@ -7,10 +6,12 @@ import exception.OutOfStockException;
 import exception.RecordNotFoundException;
 import exception.ValidationException;
 import io.Repository;
-import model.Medicine;
+import model.pharmacy.Medicine;
 import util.IdGenerator;
 import util.Validator;
 
+import java.util.ArrayList;
+import java.util.List;
 
 // pharmacy's stock of medicines
 public class InventoryService {

@@ -1,7 +1,8 @@
 package pattern.decorator;
 
-import java.time.LocalDate;
 import exception.ValidationException;
+
+import java.time.LocalDate;
 
 public interface IReport {
     String getTitle();

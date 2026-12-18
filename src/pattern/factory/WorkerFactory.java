@@ -1,17 +1,26 @@
 package pattern.factory;
 
+import exception.ValidationException;
+import model.clinic.Consultation;
+import model.staff.Accountant;
+import model.staff.Administrator;
+import model.staff.Doctor;
+import model.staff.Pharmacist;
+import model.staff.Receptionist;
+import model.staff.Role;
+import model.staff.Worker;
+import util.IdGenerator;
+import util.Validator;
+
 import java.util.*;
 import java.time.*;
-import model.staff.*;
-import util.*;
-import exception.*;
 
 public class WorkerFactory {
 
-    private idGenerator idGenerator;
+    private IdGenerator IdGenerator;
 
-    public WorkerFactory(idGenerator idGenerator){
-        this.idGenerator = idGenerator;
+    public WorkerFactory(IdGenerator idGenerator){
+        this.IdGenerator = idGenerator;
     }
 
     public Worker createWorker(Role role, Map<String,String> data)throws ValidationException {
@@ -26,7 +35,7 @@ public class WorkerFactory {
 
         Validator.validateNewWorker(data);
 
-        String id = existingId == null ? idGenerator.nextId("WRK") : existingId;
+        String id = existingId == null ? IdGenerator.nextId("WRK") : existingId;
 
         String fullName = require(data, "fullName");
         int age = Validator.parseInt(require(data, "age"), "Age");
@@ -193,7 +202,7 @@ public class WorkerFactory {
 
             worker.setActive(Boolean.parseBoolean(parts[11]));
 
-            idGenerator.register(id);
+            IdGenerator.register(id);
 
             return worker;
 

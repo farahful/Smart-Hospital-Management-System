@@ -92,7 +92,7 @@ public class HospitalApp extends Application {
             WorkerFactory workerFactory = new WorkerFactory(idGen);
             WorkerService workerService = new WorkerService(workerRepo, workerFactory);
             AuthService authService = new AuthService(workerService);
-            DepartmentService deptService = new DepartmentService(deptRepo, workerService);
+            DepartmentService deptService = new DepartmentService(deptRepo, workerService, idGen);
             DoctorService doctorService = new DoctorService(workerService, deptService);
             PatientService patientService = new PatientService(patientRepo, idGen);
 

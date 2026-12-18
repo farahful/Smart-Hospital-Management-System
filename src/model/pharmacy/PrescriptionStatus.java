@@ -1,3 +1,5 @@
+package model.pharmacy;
+
 
 // Class for status of el fatora "will be state pattern"
 public enum PrescriptionStatus {

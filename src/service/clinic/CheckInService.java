@@ -1,17 +1,22 @@
-package service;
+package service.clinic;
 
+import exception.HospitalException;
 import exception.InvalidOperationException;
 import exception.RecordNotFoundException;
-import java.time.LocalTime;
-import model.Appointment;
-import model.AppointmentStatus;
-import model.Doctor;
-import model.Priority;
-import model.QueueTicket;
+import model.clinic.Appointment;
+import model.clinic.AppointmentStatus;
+import model.clinic.Priority;
+import model.clinic.QueueTicket;
+import model.people.Patient;
+import model.staff.Doctor;
+import service.people.DoctorService;
+import service.people.PatientService;
 import util.IdGenerator;
 
+import java.time.LocalTime;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 public class CheckInService {
     private QueueManager queueManager;
     private AppointmentService appointmentService;
@@ -31,7 +36,7 @@ public class CheckInService {
         this.idGenerator = idGenerator;
     }
     
-   public QueueTicket checkIn(String appointmentId){
+   public QueueTicket checkIn(String appointmentId) throws HospitalException {
         Appointment a = appointmentService.findById(appointmentId);
         if (a == null) {
             throw new RecordNotFoundException("Appointment", appointmentId);
@@ -48,11 +53,11 @@ public class CheckInService {
         appointmentService.changeStatus(a.getId(), AppointmentStatus.CHECKED_IN);   // saved through the service
         return t;
     }
-   public void setPriority(String ticketNo,Priority p){
+   public void setPriority(String ticketNo,Priority p) throws HospitalException {
          queueManager.setPriority(ticketNo, p);  
         
     }
-    public void cancelCheckIn(String ticketNo){
+    public void cancelCheckIn(String ticketNo) throws HospitalException {
          QueueTicket t=queueManager.findByNumber(ticketNo);
          if (t == null) {
             throw new RecordNotFoundException("Ticket", ticketNo);
@@ -63,11 +68,11 @@ public class CheckInService {
             appointmentService.changeStatus(t.getAppointmentId(), AppointmentStatus.CANCELLED);
         }
     }
-    public QueueTicket walkIn(String patientId, String doctorId,Priority p){
+    public QueueTicket walkIn(String patientId, String doctorId,Priority p) throws HospitalException {
          if (patientService.findById(patientId) == null) {
             throw new RecordNotFoundException("Patient", patientId);
         }
-        if (doctorService.findById(doctorId) == null) {
+        if (doctorService.findDoctor(doctorId) == null) {
             throw new RecordNotFoundException("Doctor", doctorId);
         }
         if (!doctorService.isAvailableNow(doctorId)) {

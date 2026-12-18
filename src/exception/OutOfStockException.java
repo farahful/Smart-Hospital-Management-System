@@ -1,5 +1,6 @@
 package exception;
 
+
 public class OutOfStockException extends HospitalException {
 
     private final String medicineId;

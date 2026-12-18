@@ -1,4 +1,10 @@
 package model.staff;
+
+import exception.ValidationException;
+import model.people.Person;
+import pattern.factory.WorkerFactory;
+import util.Validator;
+
 import java.time.LocalDate;
 
 public abstract class Worker extends Person{
@@ -10,7 +16,7 @@ public abstract class Worker extends Person{
     private boolean active;
 
     public Worker(String id,String fullName,int age,String gender,
-        String phone,String email,String username,String password,double salary,LocalDate hireDate){
+        String phone,String email,String username,String password,double salary,LocalDate hireDate) throws ValidationException {
         super(id,fullName,age,gender,phone,email);
 
         Validator.validateCredentials(username,password);
@@ -50,7 +56,7 @@ public abstract class Worker extends Person{
         return this.active;
     }
 
-    public void setSalary(double salary){
+    public void setSalary(double salary) throws ValidationException {
         Validator.validateNonNegative(salary, "Salary");
         this.salary = salary;
     } 
@@ -62,7 +68,7 @@ public abstract class Worker extends Person{
     public abstract String extraCsv();
 
     public boolean checkPassword(String pw){
-        return pw != null && !pw.trim().isEmpty() && pw.length() >= 6 && !pw.contains(",");
+        return pw != null && !pw.trim().isEmpty() && pw.length() >= 6 && !pw.contains(",") && this.password.equals(pw);
     }
 
     public void changePassword(String oldPw, String newPw){
@@ -79,8 +85,12 @@ public abstract class Worker extends Person{
         return getRole() + "," + commonCsv() + "," + username + "," + password + "," +
         salary + "," + hireDate + "," + active + "," + extraCsv();
     }
-   
-    public static Worker fromCsv(String line){
-        return WorkerFactory.fromCsvLine(line);
-    }  
+
+    public static Worker fromCsv(String line) {
+        try {
+            return new WorkerFactory(new util.IdGenerator(new java.util.HashMap<>())).fromCsv(line);
+        } catch (exception.ValidationException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
+    }
 }

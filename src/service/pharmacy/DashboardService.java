@@ -1,4 +1,14 @@
-package service;
+package service.pharmacy;
+
+import model.clinic.Appointment;
+import model.clinic.AppointmentStatus;
+import model.clinic.QueueTicket;
+import pattern.observer.IQueueObserver;
+import service.billing.BillingService;
+import service.clinic.AppointmentService;
+import service.clinic.QueueManager;
+import service.people.DoctorService;
+import service.people.PatientService;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -8,11 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-
-import model.Appointment;
-import model.AppointmentStatus;
-import model.QueueTicket;
-import pattern.observer.IQueueObserver;
 
 public class DashboardService implements IQueueObserver {
 
@@ -61,7 +66,7 @@ public class DashboardService implements IQueueObserver {
         for (int i = 0; i < UPCOMING_DAYS; i++) {
             LocalDate day = today.plusDays(i);
             for (Appointment a : as.getByDate(day)) {
-                boolean open = a.getStatus() == AppointmentStatus.BOOKED
+                boolean open = a.getStatus() == AppointmentStatus.SCHEDULED
                         || a.getStatus() == AppointmentStatus.CHECKED_IN;
                 boolean notPast = day.isAfter(today) || !a.getTime().isBefore(now);
                 if (open && notPast) {

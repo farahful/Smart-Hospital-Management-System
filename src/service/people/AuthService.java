@@ -1,8 +1,12 @@
-package service;
+package service.people;
+
+import exception.AuthenticationException;
+import model.staff.Administrator;
+import model.staff.Role;
+import model.staff.Worker;
 
 import java.util.*;
-import model.staff.*;
-import exception.*;
+
 public class AuthService {
 
     private WorkerService workerService;
@@ -69,7 +73,7 @@ public class AuthService {
         return failedAttempts.getOrDefault(key, 0) >= MAX_ATTEMPTS;        
     }
     
-    public void unlock(String username){
+    public void unlock(String username) throws AuthenticationException {
                 
         if(currentWorker == null || currentWorker.getRole() != Role.ADMIN){
             throw new AuthenticationException("Only an Administrator can unlock accounts");

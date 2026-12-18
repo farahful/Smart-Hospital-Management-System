@@ -1,4 +1,7 @@
+package pattern.state;
+
 import exception.InvalidOperationException;
+import model.pharmacy.Prescription;
 
 /** Everything was given to the patient. Final: nothing can change any more. */
 final class DispensedState extends AbstractPrescriptionState {

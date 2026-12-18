@@ -1,6 +1,10 @@
 package model.people;
 
-public abstract class Person implements identifiable{
+import model.Identifiable;
+import util.Validator;
+
+
+public abstract class Person implements Identifiable {
     
     private String id;
     private String fullName;

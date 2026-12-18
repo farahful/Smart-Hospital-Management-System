@@ -1,4 +1,19 @@
-package gui;
+package gui.pharmacy;
+
+import exception.HospitalException;
+import gui.core.MainFrame;
+import gui.core.Refreshable;
+import gui.core.Theme;
+import model.clinic.Consultation;
+import model.people.Patient;
+import model.pharmacy.Medicine;
+import model.pharmacy.Prescription;
+import model.pharmacy.PrescriptionItem;
+import service.clinic.ConsultationService;
+import service.people.PatientService;
+import service.pharmacy.InventoryService;
+import service.pharmacy.PrescriptionService;
+import util.Validator;
 
 import java.util.ArrayList;
 import javafx.collections.FXCollections;
@@ -6,11 +21,6 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-
-import exception.HospitalException;
-import model.*;
-import service.*;
-import util.Validator;
 
 public class PrescriptionPanel extends VBox implements Refreshable {
 

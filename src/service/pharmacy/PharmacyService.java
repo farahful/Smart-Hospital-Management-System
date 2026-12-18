@@ -1,17 +1,18 @@
-package service;
-
-import java.util.ArrayList;
-import java.util.List;
+package service.pharmacy;
 
 import exception.HospitalException;
 import exception.InvalidOperationException;
 import exception.OutOfStockException;
 import exception.RecordNotFoundException;
-import exception.ValidationException;
-import model.Medicine;
-import model.Prescription;
-import model.PrescriptionItem;
+import model.pharmacy.Medicine;
+import model.pharmacy.Prescription;
+import model.pharmacy.PrescriptionItem;
+import model.staff.Pharmacist;
+import service.billing.BillingService;
 import util.Validator;
+
+import java.util.ArrayList;
+import java.util.List;
 
 // PharmacyService handles:
 //InventoryService removes the medicines from stock.

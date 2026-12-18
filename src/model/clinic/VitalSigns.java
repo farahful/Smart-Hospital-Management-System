@@ -1,14 +1,15 @@
-package model;
+package model.clinic;
 
 import exception.ValidationException;
 import util.Validator;
+
 public class VitalSigns {
     private double temperature;
     private int systolic,diastolic;
     private int heartRate;
     private double weightKg,heightCm;
 
-    public VitalSigns(double temp, int systolic, int diastolic, int heartRate, double weightKg, double heightCm) {
+    public VitalSigns(double temp, int systolic, int diastolic, int heartRate, double weightKg, double heightCm) throws ValidationException {
         Validator.validateVitals(temp, systolic, diastolic, heartRate, weightKg, heightCm);
         this.temperature = temp;
         this.systolic = systolic;
@@ -57,18 +58,22 @@ public class VitalSigns {
     }
     
     public static VitalSigns fromCsv(String text){
-        String[] p = text.split("\\|");
-        if (p.length != 6) {
-        throw new ValidationException("Bad Vitals line: " + text);
-    }
-       return new Builder()
-                .temperature(Validator.parseDouble(p[0], "Temperature"))
-                .bloodPressure(Validator.parseInt(p[1], "Systolic"),
-                               Validator.parseInt(p[2], "Diastolic"))
-                .heartRate(Validator.parseInt(p[3], "Heart rate"))
-                .weightKg(Validator.parseDouble(p[4], "Weight"))
-                .heightCm(Validator.parseDouble(p[5], "Height"))
-                .build();
+        try {
+            String[] p = text.split("\\|");
+            if (p.length != 6) {
+                throw new IllegalArgumentException("Bad Vitals line: " + text);
+            }
+            return new Builder()
+                    .temperature(Validator.parseDouble(p[0], "Temperature"))
+                    .bloodPressure(Validator.parseInt(p[1], "Systolic"),
+                            Validator.parseInt(p[2], "Diastolic"))
+                    .heartRate(Validator.parseInt(p[3], "Heart rate"))
+                    .weightKg(Validator.parseDouble(p[4], "Weight"))
+                    .heightCm(Validator.parseDouble(p[5], "Height"))
+                    .build();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Bad Vitals line: " + e.getMessage(), e);
+        }
     }
     
     

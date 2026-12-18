@@ -1,18 +1,20 @@
-package service;
+package service.clinic;
 
+import exception.HospitalException;
 import exception.InvalidOperationException;
 import exception.RecordNotFoundException;
 import io.Repository;
+import model.clinic.AppointmentStatus;
+import model.clinic.Consultation;
+import model.clinic.QueueTicket;
+import model.clinic.TicketStatus;
+import util.IdGenerator;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import model.Appointment;
-import model.AppointmentStatus;
-import model.Consultation;
-import model.QueueTicket;
-import model.TicketStatus;
-import util.IdGenerator;
+
 public class ConsultationService {
 
     private Repository<Consultation> consultationRepo;
@@ -33,7 +35,7 @@ public class ConsultationService {
         this.idGenerator = idGenerator;
     }
 
-   public Consultation startConsultation(String ticketNo) {
+   public Consultation startConsultation(String ticketNo) throws HospitalException {
         QueueTicket t = queueManager.findByNumber(ticketNo);
         if (t == null) {
             throw new RecordNotFoundException("Ticket", ticketNo);
@@ -54,11 +56,11 @@ public class ConsultationService {
         return c;
     }
 
-    public void saveDraft(Consultation c) {
+    public void saveDraft(Consultation c) throws HospitalException {
         consultationRepo.update(c);
     }
 
-    public void finishConsultation(String id) {
+    public void finishConsultation(String id) throws HospitalException {
         Consultation c = consultationRepo.findById(id);
         if (c == null) {
             throw new RecordNotFoundException("Consultation", id);

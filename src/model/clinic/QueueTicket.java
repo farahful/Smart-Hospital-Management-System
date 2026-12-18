@@ -1,10 +1,12 @@
-package model;
+package model.clinic;
 
 import exception.InvalidOperationException;
 import exception.ValidationException;
-
+import model.Identifiable;
+import service.clinic.QueueManager;
 
 import java.time.LocalDateTime;
+
 public class QueueTicket implements Identifiable, Comparable<QueueTicket> {
 
     private String ticketNo;
@@ -78,7 +80,7 @@ public class QueueTicket implements Identifiable, Comparable<QueueTicket> {
         return status;
     }
 
-    public void changeStatus(TicketStatus next) {
+    public void changeStatus(TicketStatus next) throws InvalidOperationException {
         if (!status.canTransitionTo(next)) {
             throw new InvalidOperationException("changeStatus",
                     "Invalid ticket status change: " + status + " -> " + next);
@@ -103,14 +105,18 @@ public class QueueTicket implements Identifiable, Comparable<QueueTicket> {
     }
 
     public static QueueTicket fromCsv(String line) {
-        String[] p = line.split(",", -1);
-        if (p.length != 7) {
-            throw new ValidationException("Bad ticket line: " + line);
+        try {
+            String[] p = line.split(",", -1);
+            if (p.length != 7) {
+                throw new IllegalArgumentException("Bad ticket line: " + line);
+            }
+            QueueTicket t = new QueueTicket(p[0], p[1], p[2], p[3],
+                    Priority.valueOf(p[4]), LocalDateTime.parse(p[5]));
+            t.status = TicketStatus.valueOf(p[6]);
+            return t;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Bad ticket line: " + e.getMessage(), e);
         }
-        QueueTicket t = new QueueTicket(p[0], p[1], p[2], p[3],
-                Priority.valueOf(p[4]), LocalDateTime.parse(p[5]));
-        t.status = TicketStatus.valueOf(p[6]);
-        return t;
     }
 
     @Override
@@ -123,7 +129,7 @@ public class QueueTicket implements Identifiable, Comparable<QueueTicket> {
         return appointmentId.isEmpty();
     }
 
-    public void setPriority(Priority p) {
+    public void setPriority(Priority p) throws InvalidOperationException {
         if (p == null) {
             throw new IllegalArgumentException("Invalid priority");
         }

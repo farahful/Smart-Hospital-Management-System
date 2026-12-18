@@ -1,5 +1,6 @@
 package model.staff;
 
+
 public enum Role {
     ADMIN,
     RECEPTIONIST,

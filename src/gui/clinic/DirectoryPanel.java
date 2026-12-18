@@ -1,21 +1,24 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.mycompany.hospitalsystem;
+package gui.clinic;
+
+import exception.HospitalException;
+import exception.ValidationException;
+import gui.core.MainFrame;
+import gui.core.Refreshable;
+import gui.core.Theme;
+import model.clinic.Appointment;
+import model.clinic.Consultation;
+import model.people.Patient;
+import service.clinic.PatientDirectory;
+import util.Validator;
 
 import java.util.*;
 import java.util.function.Function;
-import exception.*;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import model.*;
-import service.PatientDirectory;
-import util.Validator;
 
 public class DirectoryPanel extends BorderPane implements Refreshable {
     private final PatientDirectory directory;

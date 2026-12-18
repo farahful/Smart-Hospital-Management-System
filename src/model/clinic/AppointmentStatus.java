@@ -1,4 +1,5 @@
-package model;
+package model.clinic;
+
 
 public enum AppointmentStatus {
     SCHEDULED,
@@ -34,4 +35,3 @@ public enum AppointmentStatus {
     
     
 }
-

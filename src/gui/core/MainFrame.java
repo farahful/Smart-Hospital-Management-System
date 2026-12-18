@@ -216,6 +216,10 @@ public class MainFrame extends BorderPane {
         panels.put(name, panel);
     }
 
+    public AuthService getAuth() {
+        return auth;
+    }
+
     public PrescriptionPanel getPrescriptionPanel() {
         return prescriptionPanel;
     }

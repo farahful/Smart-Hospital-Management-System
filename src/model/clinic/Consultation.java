@@ -1,11 +1,11 @@
-package model;
+package model.clinic;
 
-import exception.InvalidOperationException;
 import exception.ValidationException;
-
+import model.Identifiable;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 public class Consultation implements Identifiable {
 
     private String id;
@@ -75,7 +75,7 @@ public class Consultation implements Identifiable {
         this.vitals = vitals;
     }
 
-    public void setFollowUpDate(LocalDate followUpDate) {
+    public void setFollowUpDate(LocalDate followUpDate) throws ValidationException {
          if(followUpDate==null){
             throw new IllegalArgumentException("Invalid Follow UP Date");
         }
@@ -142,30 +142,34 @@ public class Consultation implements Identifiable {
   
 
     public static Consultation fromCsv(String line) {
-        String[] p = line.split(",", -1);
-        if (p.length != 11) {
-            throw new ValidationException("Bad consultation line: " + line);
-        }
-        Consultation c = new Consultation(p[0], p[1], p[2], p[3], LocalDateTime.parse(p[8]));
+        try {
+            String[] p = line.split(",", -1);
+            if (p.length != 11) {
+                throw new IllegalArgumentException("Bad consultation line: " + line);
+            }
+            Consultation c = new Consultation(p[0], p[1], p[2], p[3], LocalDateTime.parse(p[8]));
 
-        c.symptoms = p[4];
-        c.diagnosis = p[5];
-        c.notes = p[6];
-        if (!p[7].isEmpty()) {
-            c.vitals = VitalSigns.fromCsv(p[7]);
+            c.symptoms = p[4];
+            c.diagnosis = p[5];
+            c.notes = p[6];
+            if (!p[7].isEmpty()) {
+                c.vitals = VitalSigns.fromCsv(p[7]);
+            }
+            if (!p[9].isEmpty()) {
+                c.endTime = LocalDateTime.parse(p[9]);
+            }
+            if (!p[10].isEmpty()) {
+                c.followUpDate = LocalDate.parse(p[10]);
+            }
+            return c;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Bad consultation line: " + e.getMessage(), e);
         }
-        if (!p[9].isEmpty()) {
-            c.endTime = LocalDateTime.parse(p[9]);
-        }
-        if (!p[10].isEmpty()) {
-            c.followUpDate = LocalDate.parse(p[10]);
-        }
-        return c;
     }
     public boolean isFinished(){
         return endTime!=null;
     }
-    public void finish(){
+    public void finish() throws ValidationException {
         if (isFinished()) {
         throw new ValidationException( "Consultation is already finished");
     }

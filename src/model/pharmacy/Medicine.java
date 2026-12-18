@@ -1,11 +1,14 @@
+package model.pharmacy;
+
+import exception.OutOfStockException;
+import exception.ValidationException;
+import model.Identifiable;
+import util.Validator;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
-
-import exception.OutOfStockException;
-import exception.ValidationException;
-import util.Validator;
 
  // medicines.csv line:
  // id,name,genericName,category,price,quantity,reorderLevel,expiryDate,contraindications

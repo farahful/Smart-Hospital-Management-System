@@ -1,13 +1,16 @@
-package service;
+package pattern.decorator;
+
+import exception.ValidationException;
+import model.billing.Bill;
+import model.billing.Payment;
+import model.billing.PaymentStatus;
+import service.billing.BillingService;
+import util.Validator;
 
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.time.LocalDate;
-import exception.ValidationException;
-import pattern.decorator.IReport;
-import util.Validator;
-import model.*;
 
 public class RevenueReport implements IReport {
 
