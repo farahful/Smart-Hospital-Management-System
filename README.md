@@ -1,6 +1,6 @@
-# Smart Hospital Management System
+# VitaCore - Smart Hospital Management System
 
-A desktop **Smart Hospital Management System** built with **Java** and **JavaFX** (styled with a custom Midnight Orchid CSS theme) using local **CSV file persistence**. It connects the entire hospital workflow in one unified application—staff & role management, patient registration, doctor schedules & departments, appointment booking, check-in & live priority waiting queue, clinical consultations with vital signs, allergy-checked prescriptions, pharmacy inventory & dispensing, multi-method billing & payments, live dashboard metrics, and formatted operational reports.
+A desktop **Smart Hospital Management System** built with **Java** and **JavaFX** using local **CSV file persistence**. It connects the entire hospital workflow in one unified application—staff & role management, patient registration, doctor schedules & departments, appointment booking, check-in & live priority waiting queue, clinical consultations with vital signs, allergy-checked prescriptions, pharmacy inventory & dispensing, multi-method billing & payments, live dashboard metrics, and formatted operational reports.
 
 All operations are gated by **Role-Based Access Control (RBAC)** across five hospital roles, and every write is protected by atomic `.tmp`/`.bak` file staging, in-memory rollback, and multi-file undo logic so interrupted operations never corrupt saved records.
 
