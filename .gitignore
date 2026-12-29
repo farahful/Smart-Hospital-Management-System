@@ -1,0 +1,24 @@
+### IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+### Build & Compiled Artifacts ###
+target/
+build/
+bin/
+*.class
+*.jar
+*.log
+
+### Runtime Hospital Data Files ###
+data/*.csv
+data/*.bak
+data/error.log
+
+### OS & Editors ###
+.DS_Store
+Thumbs.db
+.vscode/
