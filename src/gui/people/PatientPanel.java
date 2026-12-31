@@ -202,6 +202,7 @@ public class PatientPanel extends BorderPane implements Refreshable {
         patientTable.setItems(
                 FXCollections.observableArrayList(ps.getAll())
         );
+        patientTable.refresh();
     }
 
     public void onSearch() {
@@ -215,6 +216,7 @@ public class PatientPanel extends BorderPane implements Refreshable {
         patientTable.setItems(
                 FXCollections.observableArrayList(ps.search(keyword))
         );
+        patientTable.refresh();
     }
 
     public void onRowSelected() {

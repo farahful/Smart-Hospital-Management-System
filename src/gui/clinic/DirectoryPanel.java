@@ -98,8 +98,12 @@ public class DirectoryPanel extends BorderPane implements Refreshable {
             }
             String v = filterValueField.getText().trim();
             if ("Blood type".equals(filterCombo.getValue())) {
+                if (v.isEmpty()) {
+                    throw new ValidationException("Type a blood type, for example A+");
+                }
                 Validator.validateBloodType(v.toUpperCase());
                 found.retainAll(directory.filterByBloodType(v.toUpperCase()));
+            
             } else if ("Age range".equals(filterCombo.getValue())) {
                 String[] r = v.split("-");
                 if (r.length != 2) {
@@ -110,9 +114,9 @@ public class DirectoryPanel extends BorderPane implements Refreshable {
             }
             patientTable.setItems(FXCollections.observableArrayList(
                     directory.sortBy(new ArrayList<>(found), sortCombo.getValue())));
-        } catch (HospitalException e) {
-            Theme.showError(getScene().getWindow(), e.getMessage());
-        }
+        } catch (HospitalException | IllegalArgumentException e) {
+             Theme.showError(getScene().getWindow(), e.getMessage());
+            }
     }
 
     private void onRowSelected() {

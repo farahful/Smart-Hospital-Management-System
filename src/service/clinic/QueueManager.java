@@ -67,10 +67,17 @@ public class QueueManager {
         notifyObservers(t.getDoctorId());
     }
     public QueueTicket callNext(String doctorId) throws HospitalException {
-        List<QueueTicket> waiting = getWaiting(doctorId);   
+        if (getCurrent(doctorId) != null) {
+            throw new InvalidOperationException("Call next patient",
+                    "Finish the current patient before calling the next one");
+        }
+
+        List<QueueTicket> waiting = getWaiting(doctorId);
+
         if (waiting.isEmpty()) {
             throw new InvalidOperationException("Call next patient", "Queue is empty");
         }
+
         QueueTicket t = waiting.get(0);
         t.changeStatus(TicketStatus.CALLED);
         ticketRepo.update(t);

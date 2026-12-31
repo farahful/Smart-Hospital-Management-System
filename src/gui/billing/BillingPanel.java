@@ -187,7 +187,7 @@ public class BillingPanel extends BorderPane implements Refreshable {
 
         List<Bill> bills = bs.getAllBills();
         billTable.setItems(FXCollections.observableArrayList(bills));
-
+        billTable.refresh();
         if (selectedId != null) {
             for (Bill b : bills) {
                 if (selectedId.equals(b.getId())) {

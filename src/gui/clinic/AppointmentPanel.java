@@ -56,6 +56,7 @@ public class AppointmentPanel extends BorderPane implements Refreshable {
         patientCombo.setItems(FXCollections.observableArrayList(ps.getAll()));
         doctorCombo.setItems(FXCollections.observableArrayList(ds.getAllDoctors()));
         loadTable();
+        appointmentTable.getSelectionModel().clearSelection();
     }
 
     private void initUI() {
@@ -84,21 +85,32 @@ public class AppointmentPanel extends BorderPane implements Refreshable {
         Theme.styleDangerButton(noShowButton);
 
         statusCol.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getStatus()));
-        appointmentTable.getColumns().addAll(col("ID", Appointment::getId),
-                col("Patient", a -> ps.findById(a.getPatientId()).getFullName()),
-                col("Doctor", a -> ds.findDoctor(a.getDoctorId()).getFullName()),
-                col("Date", a -> a.getDate().toString()), col("Time", a -> a.getTime().toString()),
-                col("Reason", Appointment::getReason), statusCol);
+
+        appointmentTable.getColumns().addAll(
+            col("ID", Appointment::getId),
+            col("Patient", a -> {
+                Patient p = ps.findById(a.getPatientId());
+                return p == null ? "Patient not found" : p.getFullName();
+            }),
+            col("Doctor", a -> {
+                Doctor d = ds.findDoctor(a.getDoctorId());
+                return d == null ? "Doctor not found" : d.getFullName();
+            }),
+            col("Date", a -> a.getDate().toString()),
+            col("Time", a -> a.getTime().toString()),
+            col("Reason", Appointment::getReason),
+            statusCol
+        );
+
         Theme.styleTable(appointmentTable);
         colorStatusCells();
-
         VBox box = new VBox(10, form, new HBox(10, bookButton, rescheduleButton, cancelButton, noShowButton),
                 appointmentTable);
         box.setPadding(new Insets(20));
         box.setBackground(new Background(new BackgroundFill(Theme.SURFACE, CornerRadii.EMPTY, Insets.EMPTY)));
         BorderPane.setMargin(box, new Insets(20));
         setCenter(box);
-
+        appointmentTable.getSelectionModel().clearSelection();
         doctorCombo.setOnAction(e -> loadSlots());
         dateField.setOnAction(e -> loadSlots());
         bookButton.setOnAction(e -> onBook());
@@ -113,6 +125,7 @@ public class AppointmentPanel extends BorderPane implements Refreshable {
             all.addAll(as.getByPatient(p.getId()));
         }
         appointmentTable.setItems(FXCollections.observableArrayList(all));
+        appointmentTable.getSelectionModel().clearSelection();
     }
 
     private void loadSlots() {
@@ -133,14 +146,19 @@ public class AppointmentPanel extends BorderPane implements Refreshable {
             Patient p = patientCombo.getValue();
             Doctor d = doctorCombo.getValue();
             LocalTime t = slotCombo.getValue();
+            String reason = reasonField.getText().trim();
             if (p == null || d == null || t == null) {
                 throw new ValidationException("Select a patient, a doctor and a free slot");
             }
             LocalDate date = Validator.parseDate(dateField.getText(), "Date");
-            Validator.requireNotEmpty(reasonField.getText(), "Reason");
+            if (reason.isEmpty() || reason.contains(",")) {
+                   throw new ValidationException("Reason is required and cannot contain commas");
+            }
             Validator.validateAppointmentDate(date, t);
-            as.book(p.getId(), d.getId(), date, t, reasonField.getText().trim(),
-                    frame.getAuth().getCurrentWorker().getId());
+            Validator.validateAppointmentDate(date, t);
+            as.book(p.getId(), d.getId(), date, t, reason,
+            frame.getAuth().getCurrentWorker().getId());    
+            
             Theme.showInfo(getScene().getWindow(), "Appointment booked successfully!");
             reasonField.clear();
             loadTable();

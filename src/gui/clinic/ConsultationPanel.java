@@ -6,6 +6,7 @@ import gui.core.MainFrame;
 import gui.core.Refreshable;
 import gui.core.Theme;
 import model.billing.Bill;
+import model.clinic.TicketStatus;
 import model.clinic.Consultation;
 import model.clinic.QueueTicket;
 import model.clinic.VitalSigns;
@@ -115,13 +116,6 @@ public class ConsultationPanel extends BorderPane implements Refreshable {
         load(null);
     }
 
-    @Override
-    public void refresh() {
-        Consultation open = cs.findOpenByDoctor(auth.getCurrentWorker().getId());
-        if (open != null) {
-            load(open);
-        }
-    }
 
     private void load(Consultation c) {
         current = c;
@@ -172,7 +166,11 @@ public class ConsultationPanel extends BorderPane implements Refreshable {
             if (current != null) {
                 throw new ValidationException("Finish the current consultation first");
             }
-            QueueTicket t = qm.callNext(auth.getCurrentWorker().getId());
+            String docId = auth.getCurrentWorker().getId();
+            QueueTicket t = qm.getCurrent(docId);
+            if (t == null || t.getStatus() != TicketStatus.CALLED) {
+                t = qm.callNext(docId);
+            }
             load(cs.startConsultation(t.getTicketNo()));
         } catch (HospitalException e) {
             error(e);
@@ -223,8 +221,13 @@ public class ConsultationPanel extends BorderPane implements Refreshable {
             int hr = Validator.parseInt(hrField.getText(), "Heart rate");
             double w = Validator.parseDouble(weightField.getText(), "Weight");
             double h = Validator.parseDouble(heightField.getText(), "Height");
-            Validator.validateVitals(temp, sys, dia, hr, w, h);
-            v = new VitalSigns(temp, sys, dia, hr, w, h);
+           v = new VitalSigns.Builder()
+        .temperature(temp)
+        .bloodPressure(sys, dia)
+        .heartRate(hr)
+        .weightKg(w)
+        .heightCm(h)
+        .build();   // validates through Validator.validateVitals inside the constructor
         }
         current.setVitals(v);
         warn(v);
@@ -252,7 +255,20 @@ public class ConsultationPanel extends BorderPane implements Refreshable {
         return c;
     }
 
-    private void error(Exception e) {
-        Theme.showError(getScene().getWindow(), e.getMessage());
+    @Override
+public void refresh() {
+    Consultation open = cs.findOpenByDoctor(auth.getCurrentWorker().getId());
+    load(open);              // null means nothing is open: idle screen, Call next enabled
+}
+
+private void error(Exception e) {
+    Theme.showError(getScene().getWindow(), e.getMessage());
+    if (current != null) {
+        Consultation stored = cs.findById(current.getId());
+        if (current.isFinished() || (stored != null && stored.isFinished())) {
+            load(null);      // the visit is finished, so the form is stale
+        }
     }
+}
+
 }

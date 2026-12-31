@@ -98,7 +98,7 @@ public final class Theme {
     }
     private static void showAlert(Alert.AlertType type, Window owner, String title, String message) {
         Alert alert = new Alert(type);
-        if(owner != null) {
+        if(owner != null && owner.getScene() != null) {
             alert.initOwner(owner);
         }
         alert.setTitle(title);

@@ -69,6 +69,9 @@ public class PatientService {
         if(patient == null){
             throw new RecordNotFoundException("Patient", id);
         }
+        if (appointmentService != null && !appointmentService.getByPatient(id).isEmpty()) {
+           throw new InvalidOperationException("Cannot delete a patient who has appointments");
+        }
     
         if(appointmentService != null && appointmentService.hasActiveAppointments(id)){
             throw new InvalidOperationException("Cannot delete a patient with active appointments");

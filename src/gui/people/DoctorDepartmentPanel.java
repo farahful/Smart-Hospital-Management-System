@@ -57,6 +57,7 @@ public class DoctorDepartmentPanel extends BorderPane implements Refreshable {
     private Button addDoctorButton;
     private Button updateDoctorButton;
     private Button deactivateDoctorButton;
+    private Button activateDoctorButton;
     private Button assignDoctorButton;
 
     private Button addDeptButton;
@@ -201,6 +202,7 @@ public class DoctorDepartmentPanel extends BorderPane implements Refreshable {
         Theme.styleField(maxPatientsField);
         Theme.styleField(genderCombo);
         Theme.styleField(deptCombo);
+        
 
         GridPane form = new GridPane();
         form.setHgap(10);
@@ -251,25 +253,57 @@ public class DoctorDepartmentPanel extends BorderPane implements Refreshable {
         updateDoctorButton = new Button("Update Doctor");
         deactivateDoctorButton = new Button("Deactivate Doctor");
         assignDoctorButton = new Button("Assign Department");
+        activateDoctorButton = new Button("Activate Doctor");
 
         Theme.styleButton(addDoctorButton);
         Theme.styleButton(updateDoctorButton);
         Theme.styleDangerButton(deactivateDoctorButton);
         Theme.styleButton(assignDoctorButton);
+        Theme.styleButton(activateDoctorButton);
 
         addDoctorButton.setOnAction(e -> onAddDoctor());
         updateDoctorButton.setOnAction(e -> onUpdateDoctor());
         deactivateDoctorButton.setOnAction(e -> onDeactivateDoctor());
         assignDoctorButton.setOnAction(e -> onAssignDoctor());
+        activateDoctorButton.setOnAction(e -> onActivateDoctor());
 
         HBox buttons = new HBox(10,
-                addDoctorButton,
-                updateDoctorButton,
-                deactivateDoctorButton,
-                assignDoctorButton
+            addDoctorButton,
+            updateDoctorButton,
+            deactivateDoctorButton,
+            activateDoctorButton,
+            assignDoctorButton
         );
 
         return new VBox(10, doctorTable, form, buttons);
+    }
+    public void onActivateDoctor() {
+
+        Doctor d = doctorTable.getSelectionModel().getSelectedItem();
+
+        if (d == null) {
+            Theme.showWarning(getScene().getWindow(),
+                    "Please select a doctor first.");
+            return;
+        }
+
+        if (!Theme.confirm(getScene().getWindow(),
+                "Are you sure you want to activate this doctor?")) {
+            return;
+        }
+
+        try {
+            doctorService.activateDoctor(d.getId());
+
+            Theme.showInfo(getScene().getWindow(),
+                    "Doctor activated successfully!");
+
+            refresh();
+            clearDoctorForm();
+
+        } catch (Exception e) {
+            Theme.showError(getScene().getWindow(), e.getMessage());
+        }
     }
 
     private VBox createDepartmentTab() {
@@ -365,15 +399,17 @@ public class DoctorDepartmentPanel extends BorderPane implements Refreshable {
         doctorTable.setItems(
                 FXCollections.observableArrayList(
                         doctorService.getAllDoctors()));
-
+        doctorTable.refresh();
         deptTable.setItems(
                 FXCollections.observableArrayList(
                         departmentService.getAll()));
-
+        deptTable.refresh();
         deptCombo.setItems(
                 FXCollections.observableArrayList(
                         departmentService.getAll()));
+        deptTable.refresh();
     }
+        
 
     public void onDoctorSelected() {
 
@@ -382,7 +418,8 @@ public class DoctorDepartmentPanel extends BorderPane implements Refreshable {
         if (d == null) {
             return;
         }
-
+        activateDoctorButton.setDisable(d.isActive());
+        deactivateDoctorButton.setDisable(!d.isActive());
         nameField.setText(d.getFullName());
         ageField.setText(String.valueOf(d.getAge()));
         genderCombo.setValue(d.getGender());
@@ -684,6 +721,8 @@ public class DoctorDepartmentPanel extends BorderPane implements Refreshable {
 
         genderCombo.setValue(null);
         deptCombo.setValue(null);
+        activateDoctorButton.setDisable(true);
+        deactivateDoctorButton.setDisable(true);
 
         usernameField.setDisable(false);
         passwordField.setDisable(false);

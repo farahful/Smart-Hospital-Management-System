@@ -56,8 +56,14 @@ public class CheckInPanel extends BorderPane implements Refreshable {
         searchField.textProperty().addListener((o, a, b) -> onSearch());
 
         todayTable.getColumns().addAll(col("Appointment ID", Appointment::getId),
-                col("Patient", a -> ps.findById(a.getPatientId()).getFullName()),
-                col("Doctor", a -> ds.findDoctor(a.getDoctorId()).getFullName()),
+               col("Patient", a -> {
+                Patient p = ps.findById(a.getPatientId());
+                return p == null ? "Patient not found" : p.getFullName();
+                }),
+                col("Doctor", a -> {
+                    Doctor d = ds.findDoctor(a.getDoctorId());
+                    return d == null ? "Doctor not found" : d.getFullName();
+                }),
                 col("Time", a -> a.getTime().toString()), col("Status", a -> a.getStatus().toString()));
         Theme.styleTable(todayTable);
 
@@ -87,22 +93,38 @@ public class CheckInPanel extends BorderPane implements Refreshable {
 
     @Override
     public void refresh() {
+        System.out.println("Today: " + LocalDate.now());
+
         today = as.getByDate(LocalDate.now());
+
+        System.out.println("Appointments found: " + today.size());
+
         onSearch();
-        walkInPatientCombo.setItems(FXCollections.observableArrayList(ps.getAll()));
+
+        walkInPatientCombo.setItems(
+                FXCollections.observableArrayList(ps.getAll()));
+
         walkInDoctorCombo.setItems(
-                FXCollections.observableArrayList(ds.getAvailableDoctors(LocalDate.now(), LocalTime.now())));
+                FXCollections.observableArrayList(
+                        ds.getAllDoctors().stream()
+                                .filter(Doctor::isActive)
+                                .toList()
+                ));
     }
 
     private void onSearch() {
         String k = searchField.getText().trim().toLowerCase();
         List<Appointment> shown = new ArrayList<>();
+
         for (Appointment a : today) {
+            Patient p = ps.findById(a.getPatientId());
+
             if (a.getPatientId().toLowerCase().contains(k)
-                    || ps.findById(a.getPatientId()).getFullName().toLowerCase().contains(k)) {
+                    || (p != null && p.getFullName().toLowerCase().contains(k))) {
                 shown.add(a);
             }
         }
+
         todayTable.setItems(FXCollections.observableArrayList(shown));
     }
 

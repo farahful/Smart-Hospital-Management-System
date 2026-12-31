@@ -86,6 +86,9 @@ public class WorkerService {
         if(worker == null){
             throw new ValidationException("Worker not found");
         }
+        if (worker.getRole() == Role.DOCTOR) {
+           throw new ValidationException("Doctors cannot be deleted; deactivate them instead");
+        }
 
         if(worker.getRole() == Role.ADMIN && findByRole(Role.ADMIN).size() == 1){
             throw new ValidationException("Cannot delete the last Administrator");

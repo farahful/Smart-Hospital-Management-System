@@ -68,22 +68,16 @@ public class Consultation implements Identifiable {
         this.notes = notes;
     }
 
-    public void setVitals(VitalSigns vitals) {
-         if(vitals==null){
-            throw new IllegalArgumentException("Invalid Vitals");
-        }
-        this.vitals = vitals;
-    }
+    public void setVitals(VitalSigns vitals) {          // null = not entered yet
+    this.vitals = vitals;
+}
 
-    public void setFollowUpDate(LocalDate followUpDate) throws ValidationException {
-         if(followUpDate==null){
-            throw new IllegalArgumentException("Invalid Follow UP Date");
-        }
-        if (!followUpDate.isAfter(LocalDate.now())) {
+public void setFollowUpDate(LocalDate followUpDate) throws ValidationException {
+    if (followUpDate != null && !followUpDate.isAfter(LocalDate.now())) {
         throw new ValidationException("Follow-up date must be after today");
     }
-        this.followUpDate = followUpDate;
-    }
+    this.followUpDate = followUpDate;                // null = no follow-up
+}
 
     public String getId() {
         return id;

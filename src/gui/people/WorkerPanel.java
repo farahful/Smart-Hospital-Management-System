@@ -1,3 +1,4 @@
+
 package gui.people;
 
 import gui.core.*;
@@ -31,10 +32,15 @@ public class WorkerPanel extends BorderPane implements Refreshable {
     private TextField emailField;
     private TextField usernameField;
     private TextField salaryField;
+    private TextField extraField;
 
     private PasswordField passwordField;
 
     private ComboBox<Role> roleCombo;
+    private ComboBox<String> genderCombo;
+    private DatePicker hireDatePicker;
+
+    private Label extraLabel;
 
     private Button addButton;
     private Button updateButton;
@@ -117,8 +123,22 @@ public class WorkerPanel extends BorderPane implements Refreshable {
         salaryField = new TextField();
         passwordField = new PasswordField();
 
+        genderCombo = new ComboBox<>();
+        genderCombo.setItems(
+            FXCollections.observableArrayList("Male", "Female")
+        );
+        genderCombo.setPromptText("Select gender");
+
+        hireDatePicker = new DatePicker(LocalDate.now());
+        hireDatePicker.setPromptText("Hire date");
+
         roleCombo = new ComboBox<>();
-        roleCombo.setItems(FXCollections.observableArrayList(Role.values()));
+        roleCombo.setItems(FXCollections.observableArrayList(
+            Role.ADMIN,
+            Role.RECEPTIONIST,
+            Role.PHARMACIST,
+            Role.ACCOUNTANT
+        ));
 
         roleCombo.setConverter(new StringConverter<Role>() {
             @Override
@@ -132,6 +152,10 @@ public class WorkerPanel extends BorderPane implements Refreshable {
             }
         });
 
+        roleCombo.setPromptText("Select role");
+
+        roleCombo.setOnAction(e -> updateExtraField());
+
         nameField.setPromptText("Full name");
         ageField.setPromptText("Age");
         phoneField.setPromptText("Phone");
@@ -139,7 +163,6 @@ public class WorkerPanel extends BorderPane implements Refreshable {
         usernameField.setPromptText("Username");
         passwordField.setPromptText("Password");
         salaryField.setPromptText("Salary");
-        roleCombo.setPromptText("Select role");
 
         Theme.styleField(nameField);
         Theme.styleField(ageField);
@@ -148,6 +171,7 @@ public class WorkerPanel extends BorderPane implements Refreshable {
         Theme.styleField(usernameField);
         Theme.styleField(passwordField);
         Theme.styleField(salaryField);
+        Theme.styleField(genderCombo);
         Theme.styleField(roleCombo);
 
         GridPane form = new GridPane();
@@ -160,23 +184,35 @@ public class WorkerPanel extends BorderPane implements Refreshable {
         form.add(new Label("Age"), 2, 0);
         form.add(ageField, 3, 0);
 
-        form.add(new Label("Phone"), 0, 1);
-        form.add(phoneField, 1, 1);
+        form.add(new Label("Gender"), 0, 1);
+        form.add(genderCombo, 1, 1);
 
-        form.add(new Label("Email"), 2, 1);
-        form.add(emailField, 3, 1);
+        form.add(new Label("Phone"), 2, 1);
+        form.add(phoneField, 3, 1);
 
-        form.add(new Label("Username"), 0, 2);
-        form.add(usernameField, 1, 2);
+        form.add(new Label("Email"), 0, 2);
+        form.add(emailField, 1, 2);
 
-        form.add(new Label("Password"), 2, 2);
-        form.add(passwordField, 3, 2);
+        form.add(new Label("Username"), 2, 2);
+        form.add(usernameField, 3, 2);
 
-        form.add(new Label("Salary"), 0, 3);
-        form.add(salaryField, 1, 3);
+        form.add(new Label("Password"), 0, 3);
+        form.add(passwordField, 1, 3);
 
-        form.add(new Label("Role"), 2, 3);
-        form.add(roleCombo, 3, 3);
+        form.add(new Label("Salary"), 2, 3);
+        form.add(salaryField, 3, 3);
+
+        form.add(new Label("Hire Date"), 0, 4);
+        form.add(hireDatePicker, 1, 4);
+
+        form.add(new Label("Role"), 2, 4);
+        form.add(roleCombo, 3, 4);
+
+        extraLabel = new Label();
+        extraField = new TextField();
+
+        extraField.setPromptText("Enter required information");
+        Theme.styleField(extraField);
 
         addButton = new Button("Add");
         updateButton = new Button("Update");
@@ -204,15 +240,49 @@ public class WorkerPanel extends BorderPane implements Refreshable {
         VBox.setVgrow(workerTable, Priority.ALWAYS);
 
         setCenter(main);
+
+        updateExtraField();
+    }
+
+    private void updateExtraField() {
+
+        Role role = roleCombo.getValue();
+
+        extraLabel.setText("");
+        extraField.clear();
+
+        GridPane form = (GridPane) nameField.getParent();
+
+        form.getChildren().removeAll(extraLabel, extraField);
+
+        if (role == Role.RECEPTIONIST) {
+            extraLabel.setText("Desk Number");
+            extraField.setPromptText("Enter desk number");
+        }
+        else if (role == Role.PHARMACIST) {
+            extraLabel.setText("License Number");
+            extraField.setPromptText("Enter license number");
+        }
+        else {
+            return;
+        }
+
+        form.add(extraLabel, 0, 5);
+        form.add(extraField, 1, 5);
     }
 
     @Override
     public void refresh() {
 
         ObservableList<Worker> workers =
-            FXCollections.observableArrayList(ws.getAll());
+            FXCollections.observableArrayList(
+                ws.getAll().stream()
+                    .filter(w -> w.getRole() != Role.DOCTOR)
+                    .toList()
+                );
 
         workerTable.setItems(workers);
+        workerTable.refresh();
     }
 
     public void onSearch() {
@@ -225,8 +295,14 @@ public class WorkerPanel extends BorderPane implements Refreshable {
         }
 
         workerTable.setItems(
-            FXCollections.observableArrayList(ws.search(keyword))
+            FXCollections.observableArrayList(
+                ws.search(keyword).stream()
+                    .filter(w -> w.getRole() != Role.DOCTOR)
+                    .toList()
+            )
         );
+
+        workerTable.refresh();
     }
 
     public void onRowSelected() {
@@ -239,15 +315,24 @@ public class WorkerPanel extends BorderPane implements Refreshable {
 
         nameField.setText(worker.getFullName());
         ageField.setText(String.valueOf(worker.getAge()));
+        genderCombo.setValue(worker.getGender());
         phoneField.setText(worker.getPhone());
         emailField.setText(worker.getEmail());
         usernameField.setText(worker.getUsername());
         salaryField.setText(String.valueOf(worker.getSalary()));
 
         roleCombo.setValue(worker.getRole());
+        hireDatePicker.setValue(worker.getHireDate());
+
+        if (worker.getRole() == Role.RECEPTIONIST ||
+            worker.getRole() == Role.PHARMACIST) {
+            extraField.setText(worker.extraCsv());
+        }
 
         usernameField.setDisable(true);
         roleCombo.setDisable(true);
+        hireDatePicker.setDisable(true);
+        extraField.setDisable(true);
 
         passwordField.clear();
     }
@@ -262,7 +347,7 @@ public class WorkerPanel extends BorderPane implements Refreshable {
             data.put("age", String.valueOf(
                 Validator.parseInt(ageField.getText(), "Age")
             ));
-            data.put("gender", "Male");
+            data.put("gender", genderCombo.getValue());
             data.put("phone", phoneField.getText().trim());
             data.put("email", emailField.getText().trim());
             data.put("username", usernameField.getText().trim());
@@ -270,10 +355,22 @@ public class WorkerPanel extends BorderPane implements Refreshable {
             data.put("salary", String.valueOf(
                 Validator.parseDouble(salaryField.getText(), "Salary")
             ));
-            data.put("hireDate", LocalDate.now().toString());
+
+            if (hireDatePicker.getValue() == null) {
+                throw new ValidationException("Hire date is required");
+            }
+
+            data.put("hireDate", hireDatePicker.getValue().toString());
 
             if (roleCombo.getValue() == null) {
                 throw new ValidationException("Please select a role");
+            }
+
+            if (roleCombo.getValue() == Role.RECEPTIONIST) {
+                data.put("deskNumber", extraField.getText().trim());
+            }
+            else if (roleCombo.getValue() == Role.PHARMACIST) {
+                data.put("licenseNo", extraField.getText().trim());
             }
 
             ws.addWorker(roleCombo.getValue(), data);
@@ -315,6 +412,7 @@ public class WorkerPanel extends BorderPane implements Refreshable {
                 Validator.parseInt(ageField.getText(), "Age")
             );
 
+            worker.setGender(genderCombo.getValue());
             worker.setPhone(phoneField.getText().trim());
             worker.setEmail(emailField.getText().trim());
 
@@ -387,17 +485,24 @@ public class WorkerPanel extends BorderPane implements Refreshable {
 
         nameField.clear();
         ageField.clear();
+        genderCombo.setValue(null);
         phoneField.clear();
         emailField.clear();
         usernameField.clear();
         passwordField.clear();
         salaryField.clear();
+        extraField.clear();
 
         roleCombo.setValue(null);
+        hireDatePicker.setValue(LocalDate.now());
 
         usernameField.setDisable(false);
         roleCombo.setDisable(false);
+        hireDatePicker.setDisable(false);
+        extraField.setDisable(false);
 
         workerTable.getSelectionModel().clearSelection();
+
+        updateExtraField();
     }
 }

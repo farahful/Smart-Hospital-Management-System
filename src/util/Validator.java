@@ -121,7 +121,7 @@ public final class Validator {
     }
 
     public static void validateAge(int age) {
-        if (age >= 100 || age < 0) {
+        if (age >= 100 || age <= 0) {
             throw new IllegalArgumentException("Invalid age!");
         }
     }

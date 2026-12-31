@@ -134,5 +134,16 @@ public class DoctorService {
             }
         }
         return result;
-    }  
+    } 
+    public void activateDoctor(String id) throws HospitalException {
+
+        Doctor d = findDoctor(id);
+
+        if (d == null) {
+            throw new ValidationException("Doctor not found");
+        }
+
+        d.setActive(true);
+        updateDoctor(d);
+    }
 }
